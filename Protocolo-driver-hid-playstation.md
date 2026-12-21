@@ -1,6 +1,20 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/protocol/driver-hid-playstation.md; não edite aqui -->
 # O driver `hid-playstation` — a referência do lado do kernel
 
+**Nesta página:**
+
+- [Como ler os graus de confiança](#como-ler-os-graus-de-confiança)
+- [A fonte, e por que a fonte vale mais que o mainline](#a-fonte-e-por-que-a-fonte-vale-mais-que-o-mainline)
+- [1. As structs C dos reports](#1-as-structs-c-dos-reports)
+- [2. Os flags de validação, bit a bit](#2-os-flags-de-validação-bit-a-bit)
+- [3. A rota sysfs — e a pergunta que decide](#3-a-rota-sysfs--e-a-pergunta-que-decide)
+- [4. A numeração de player LEDs — a contradição, resolvida](#4-a-numeração-de-player-leds--a-contradição-resolvida)
+- [5. Feature reports: calibração, firmware, pareamento](#5-feature-reports-calibração-firmware-pareamento)
+- [6. As taxas de relatório, medidas](#6-as-taxas-de-relatório-medidas)
+- [7. O que o driver NÃO faz](#7-o-que-o-driver-não-faz)
+- [8. Fontes](#8-fontes)
+- [O que esta página muda em outras](#o-que-esta-página-muda-em-outras)
+
 O que o **código C do driver** faz com o DualSense, campo a campo, e o que ele
 entrega ao espaço de usuário. Escrito em 11/08/2026; a **seção 1.4**, sobre os
 report IDs que o driver **não** conhece, entrou em 15/08/2026, quando a medição
@@ -21,21 +35,21 @@ mais que esta página usa muito:
 
 | grau | significa |
 |---|---|
-| **FONTE DESTA MÁQUINA** | lido no `.c` que compilou o módulo carregado agora. É o grau mais forte desta página: não é "o kernel faz assim", é "este kernel faz assim". |
+| **FONTE DO MÓDULO** | lido no `.c` que compilou o módulo carregado agora. É o grau mais forte desta página: não é "o kernel faz assim", é "este kernel faz assim". |
 | **ALTA** | está no kernel mainline, ou na enum da própria Sony, ou em duas ou mais engenharias reversas independentes que concordam |
 | **MÉDIA** | uma fonte de comunidade respeitada, sem contradição conhecida |
 | **BAIXA** | inferência ou fonte única |
-| **MEDIDO AQUI** | conferido nesta máquina, nesta árvore, com o método declarado |
+| **MEDIDO AQUI** | conferido na máquina de teste, nesta árvore, com o método declarado |
 | **LIDO NO DESCRITOR** | o que o `report_descriptor` daquela unidade, naquele transporte, declara. É dado do aparelho — **não** é o que o driver faz com ele, e é justamente o contraste que a seção 1.4 explora |
 
 **Dois apelidos, acrescentados em 15/08/2026, e nenhum deles é grau novo:**
-**LIDO NO FONTE** é o mesmo que **FONTE DESTA MÁQUINA**; **MEDIDO NO APARELHO**
+**LIDO NO FONTE** é o mesmo que **FONTE DO MÓDULO**; **MEDIDO NO APARELHO**
 é o mesmo que **MEDIDO AQUI**, dito com o instrumento no nome. A canônica traz a
 mesma equivalência.
 
 ## A fonte, e por que a fonte vale mais que o mainline
 
-**GRAU: FONTE DESTA MÁQUINA.**
+**GRAU: FONTE DO MÓDULO.**
 
 O módulo carregado agora **não é o do kernel**. É o DKMS do Hefesto:
 
@@ -78,7 +92,7 @@ que esta página vem fechar.
 
 ## 1. As structs C dos reports
 
-**GRAU: FONTE DESTA MÁQUINA** para tudo nesta seção.
+**GRAU: FONTE DO MÓDULO** para tudo nesta seção.
 
 Os identificadores e tamanhos, em `hid-playstation.c:140-154`:
 
@@ -256,7 +270,7 @@ honesto: *"Tag must be set. Exact meaning is unclear."*
 **CRC-32** (`:136-138`, `:795-803`, `:1436-1443`): três sementes, prefixadas ao
 buffer antes do `crc32_le` — entrada `0xA1`, saída `0xA2`, feature `0xA3`. A
 canônica §7 já registra as três com grau ALTA; aqui as sementes ficam com **FONTE
-DESTA MÁQUINA**.
+DO MÓDULO**.
 
 A struct `dualsense_output_report` (`:373-384`) é só um despachante: guarda
 `data`, `len`, e ponteiros `bt`, `usb` e `common`, de modo que o resto do driver
@@ -264,7 +278,7 @@ escreve em `common` sem saber por onde vai sair.
 
 ### 1.4. Os report IDs que o driver conhece — e os oito que ele ignora
 
-**GRAU: LIDO NO FONTE** (= FONTE DESTA MÁQUINA) para tudo desta subseção, mais
+**GRAU: LIDO NO FONTE** (= FONTE DO MÓDULO) para tudo desta subseção, mais
 uma linha **LIDO NO DESCRITOR** onde a linha está marcada.
 
 Esta subseção existe por causa de uma medição de 15/08/2026 registrada na
@@ -289,7 +303,7 @@ lista inteira do DualSense está em `hid-playstation.c:140-154`:
 | **feature** | **`0xF6`** | **não existe no fonte** | LIDO NO FONTE |
 
 Os oito degraus e o `0xF6` **são declarados pelo aparelho** — LIDO NO DESCRITOR,
-nos quatro DualSense do usuário, por rádio. O silêncio é do driver, não do controle.
+em quatro DualSense, por rádio. O silêncio é do driver, não do controle.
 
 **O que o driver faz com um ID que não conhece, e são dois casos opostos:**
 
@@ -329,7 +343,7 @@ sobre o conteúdo do payload está procurando no arquivo errado.
 
 ## 2. Os flags de validação, bit a bit
 
-**GRAU: FONTE DESTA MÁQUINA.** Defines em `hid-playstation.c:207-219`.
+**GRAU: FONTE DO MÓDULO.** Defines em `hid-playstation.c:207-219`.
 
 A coluna que importa é a última: **quantas vezes o símbolo aparece no arquivo
 inteiro**. Uma ocorrência significa que ele foi definido e **nunca usado**.
@@ -402,7 +416,7 @@ outro caminho (`LIGHT_OUT`) e não teve efeito.
 
 ### Uma armadilha real no `output_worker`
 
-**GRAU: FONTE DESTA MÁQUINA.** O `dualsense_output_worker` (`:1448-1558`) monta
+**GRAU: FONTE DO MÓDULO.** O `dualsense_output_worker` (`:1448-1558`) monta
 **um** report com todas as atualizações pendentes, e quase todas usam `|=`. Duas
 não usam:
 
@@ -443,7 +457,7 @@ rumble NÃO deve morrer**, e o bloco a vigiar é o da cor.
 
 ### Que nós o driver cria
 
-**GRAU: FONTE DESTA MÁQUINA, confirmado por MEDIDO AQUI.**
+**GRAU: FONTE DO MÓDULO, confirmado por MEDIDO AQUI.**
 
 Dois grupos, mais o de bateria:
 
@@ -453,7 +467,7 @@ somente-leitura, `DEVICE_ATTR_RO`, registrados como grupo `ps_device_attrs`:
 - `firmware_version` — imprime `ps_dev->fw_version` como `0x%08x`
 - `hardware_version` — imprime `ps_dev->hw_version` como `0x%08x`
 
-Medido nesta máquina em 11/08/2026:
+Medido na máquina de teste em 11/08/2026:
 
 ```
 /sys/bus/hid/drivers/playstation/0003:054C:0CE6.0009/firmware_version -> 0x0110002a
@@ -481,7 +495,7 @@ O nó RGB é multicolor: `multi_index` devolve `red green blue` e
 `dualsense_lightbar_set_brightness` (`:1332-1346`) passa por
 `led_mc_calc_color_components` antes de mandar ao aparelho.
 
-Medido nesta máquina em 11/08/2026, os seis nós de cada um dos dois controles:
+Medido na máquina de teste em 11/08/2026, os seis nós de cada um dos dois controles:
 
 ```
 0003:054C:0CE6.0009 (cabo)  input111:white:player-1..5 = 0 1 0 0 0   max=1
@@ -496,7 +510,7 @@ documentar.
 
 ### A pergunta que decide: o driver relê o aparelho?
 
-**Não. Ele devolve o que foi escrito por ele mesmo. GRAU: FONTE DESTA MÁQUINA.**
+**Não. Ele devolve o que foi escrito por ele mesmo. GRAU: FONTE DO MÓDULO.**
 
 A prova está em três linhas. O `brightness_get` dos player LEDs é
 `dualsense_player_led_get_brightness` (`hid-playstation.c:1348-1354`), e o corpo
@@ -542,7 +556,7 @@ São escritas de userspace, bit a bit, pelos nós individuais. O sysfs é um
 
 ## 4. A numeração de player LEDs — a contradição, resolvida
 
-**GRAU: FONTE DESTA MÁQUINA.** A tabela está em
+**GRAU: FONTE DO MÓDULO.** A tabela está em
 `hid-playstation.c:1836-1842`, dentro de `dualsense_set_player_leds`:
 
 ```c
@@ -605,7 +619,7 @@ sendo do olho de quem confere.
 do módulo** (`ps_player_id_allocator`, `:87`), compartilhado por **todos** os
 dispositivos PlayStation. O primeiro a registrar recebe 0.
 
-Três consequências, todas **FONTE DESTA MÁQUINA**:
+Três consequências, todas **FONTE DO MÓDULO**:
 
 1. **É base zero**, e o índice entra direto em `player_ids[]` (`:1844`). O
    `player_id` 0 acende `--x--`.
@@ -623,7 +637,7 @@ própria.
 
 ## 5. Feature reports: calibração, firmware, pareamento
 
-**GRAU: FONTE DESTA MÁQUINA** para tudo nesta seção.
+**GRAU: FONTE DO MÓDULO** para tudo nesta seção.
 
 Os três são lidos **exclusivamente na probe** (`:1897`, `:1904`, `:1929`),
 nesta ordem: pareamento, firmware, calibração. Nenhum é relido depois. Por
@@ -780,7 +794,7 @@ COMO-OLHAR-A-TELA.md manda ter.
 
 ### O que o driver impõe: nada
 
-**GRAU: FONTE DESTA MÁQUINA.** Para o **DualShock4** o driver negocia a taxa:
+**GRAU: FONTE DO MÓDULO.** Para o **DualShock4** o driver negocia a taxa:
 existem `bt_poll_interval` e `update_bt_poll_interval` na struct (`:483-484`),
 um `dualshock4_set_bt_poll_interval` (`:2873-2877`), o campo `hw_control` no
 report de saída (`:2566-2570`) e um padrão de 4 ms aplicado na probe (`:3022`).
@@ -810,7 +824,7 @@ logo `2^5 x 125 us = 4000 us` = **250 Hz**. Medido:
 
 Os dois métodos concordam, e concordam com o descritor. **Os 250 Hz do cabo
 estão fechados**, e não como afirmação do SDL: como o intervalo de serviço que
-o endpoint declara nesta máquina.
+o endpoint declara na máquina de teste.
 
 ### Rádio: variável, em rajadas, e longe de 1000 Hz
 
@@ -827,8 +841,8 @@ Cinco janelas de 8 a 10 s, no mesmo controle, sem tocar nele:
 Três leituras honestas:
 
 1. **A taxa por rádio não é estável.** A taxa caiu de ~334 Hz para ~55 Hz entre
-   duas janelas consecutivas de 8 s, no mesmo controle, sem nenhuma mudança que
-   eu tenha feito.
+   duas janelas consecutivas de 8 s, no mesmo controle, sem nenhuma mudança no
+   instrumento.
 2. **O fluxo é em rajadas.** O p05 do intervalo é teimosamente **1255 us**
    (~797 Hz instantâneos) enquanto o p95 chega a 187 ms. Dentro da rajada o
    controle é rápido; o que varia é o silêncio entre rajadas.
@@ -895,7 +909,7 @@ continua por fazer.
 ## 7. O que o driver NÃO faz
 
 Consolidado, porque é aqui que este projeto tem de agir sozinho. Tudo
-**FONTE DESTA MÁQUINA**.
+**FONTE DO MÓDULO**.
 
 ### Campos que o driver declara e nunca escreve
 
@@ -960,7 +974,7 @@ Consolidado, porque é aqui que este projeto tem de agir sozinho. Tudo
    distinguir um controle sob `hid-playstation` de um sob `hid-generic`. É um
    discriminador barato e confiável, e não estava documentado nesta árvore.
 
-### Os parâmetros de módulo desta máquina
+### Os parâmetros de módulo da máquina de teste
 
 Três, todos `0644` (graváveis em `/sys/module/hid_playstation/parameters/`),
 todos lidos **na probe** — mudar exige replug, nunca `rmmod`, que derrubaria
@@ -976,7 +990,7 @@ Os dois últimos **não tocam o caminho do DualSense**.
 
 ## 8. Fontes
 
-**Fonte desta máquina (a que decide):**
+**Fonte da máquina de teste (a que decide):**
 
 - `assets/dkms/hid-playstation/hid-playstation.c` — 3171 linhas, idêntico byte a
   byte a `/usr/src/hefesto-hid-playstation-1.0.0/hid-playstation.c`, que é o
@@ -988,21 +1002,21 @@ Os dois últimos **não tocam o caminho do DualSense**.
 `assets/dkms/hid-playstation/patch/BASELINE`. Conforme a seção de proveniência,
 todo o caminho do DualSense descrito aqui é vanilla — nenhum patch o toca.
 
-**Medições desta máquina, 11/08/2026:** `dkms status`, `modinfo`, `lsusb -v`,
+**Medições da máquina de teste, 11/08/2026:** `dkms status`, `modinfo`, `lsusb -v`,
 leitura dos nós de `/sys/class/leds` e `/sys/bus/hid/drivers/playstation/`, e
 contagem passiva de `SYN_REPORT` e `MSC_TIMESTAMP` nos nós evdev de
 `Motion Sensors` dos dois controles.
 
 **Páginas desta árvore que esta aqui complementa e não substitui:**
 
-- [dualsense-referencia-canonica.md](Protocolo-dualsense-referencia-canonica) — o que o
+- [DualSense — a referência canônica do protocolo](Protocolo-dualsense-referencia-canonica) — o que o
   aparelho entende. Precede esta página em tudo que é firmware.
 - paridade-bluetooth-versus-cabo.md — o que
   funciona em cada transporte.
-- [externos-referencia-canonica.md](Protocolo-externos-referencia-canonica) — a mesma
+- [Os externos — a referência canônica do Pro Controller e do 8BitDo](Protocolo-externos-referencia-canonica) — a mesma
   leitura de driver para Pro e 8BitDo, e a armadilha do sysfs vista lá primeiro.
-- [trigger-modes.md](Protocolo-trigger-modes) — os modos de gatilho, cuja fonte
-  canônica hoje é a §4 da referência canônica.
+- [Os modos de gatilho: o nome no código e o valor no fio](Protocolo-trigger-modes) — o nome no código e o valor de cada modo de gatilho; o que cada
+  um faz está na §4 da referência canônica.
 
 ## O que esta página muda em outras
 
@@ -1017,7 +1031,7 @@ apagada; cada uma precisa da sua nota datada.
    nunca 1000 Hz. O que sobra por medir é o que o SDL **declara**, não o que o
    aparelho **entrega**.
 3. **Canônica §1.2, o limite honesto.** "O fonte do `hid-playstation` não foi
-   relido nesta passagem" deixou de valer: foi relido, é o desta máquina, e as
+   relido nesta passagem" deixou de valer: foi relido, é o da máquina de teste, e as
    citações têm número de linha.
 4. **Canônica, *"Os reports de saída por transporte"* (15/08/2026).** Aquela
    seção mede o aparelho; a **seção 1.4** desta página fecha o outro lado, que é
@@ -1027,4 +1041,4 @@ apagada; cada uma precisa da sua nota datada.
    divergem; as duas falam de coisas diferentes.
 
 ---
-Esta página é gerada de [`docs/protocol/driver-hid-playstation.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/driver-hid-playstation.md); corrija lá.
+Esta página nasce de [`docs/protocol/driver-hid-playstation.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/driver-hid-playstation.md).

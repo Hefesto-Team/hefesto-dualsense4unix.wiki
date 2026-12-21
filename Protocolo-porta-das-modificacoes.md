@@ -1,6 +1,39 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/protocol/porta-das-modificacoes.md; não edite aqui -->
 # A porta das modificações
 
+**Nesta página:**
+
+- [Os campos do manifesto](#os-campos-do-manifesto)
+- [O cabeçalho do manifesto](#o-cabeçalho-do-manifesto)
+- [O que o filho recebe](#o-que-o-filho-recebe)
+- [O enquadramento](#o-enquadramento)
+- [Os métodos](#os-métodos)
+- [O Modo acessível](#o-modo-acessível)
+- [Uma extensão publica para as outras](#uma-extensão-publica-para-as-outras)
+- [A vibração de um controle](#a-vibração-de-um-controle)
+- [Os modos do gatilho](#os-modos-do-gatilho)
+- [O teto e o mais forte](#o-teto-e-o-mais-forte)
+- [A extensão de lançador](#a-extensão-de-lançador)
+- [O Hefesto que a extensão pede](#o-hefesto-que-a-extensão-pede)
+- [O ícone e a cor da extensão](#o-ícone-e-a-cor-da-extensão)
+- [O aviso do manifesto](#o-aviso-do-manifesto)
+- [O preparo da extensão](#o-preparo-da-extensão)
+- [A volta dos acessórios no controle](#a-volta-dos-acessórios-no-controle)
+- [A janela da extensão (o que o manifesto declara)](#a-janela-da-extensão-o-que-o-manifesto-declara)
+- [As portas da caixa com rede (o que o manifesto declara)](#as-portas-da-caixa-com-rede-o-que-o-manifesto-declara)
+- [O Bluetooth da extensão](#o-bluetooth-da-extensão)
+- [Os aparelhos da caixa (o que o manifesto declara)](#os-aparelhos-da-caixa-o-que-o-manifesto-declara)
+- [O modo de aba (o que o manifesto declara)](#o-modo-de-aba-o-que-o-manifesto-declara)
+- [O gesto da extensão (o que o manifesto declara)](#o-gesto-da-extensão-o-que-o-manifesto-declara)
+- [Os estilos que a extensão pede](#os-estilos-que-a-extensão-pede)
+- [A extensão de tema](#a-extensão-de-tema)
+- [A extensão que substitui outra](#a-extensão-que-substitui-outra)
+- [O som do computador (`sistema.som`)](#o-som-do-computador-sistemasom)
+- [As permissões](#as-permissões)
+- [O teto das assinaturas, dos pedidos e das conexões](#o-teto-das-assinaturas-dos-pedidos-e-das-conexões)
+- [Os erros](#os-erros)
+- [Nota de verificação (20/10/2026)](#nota-de-verificação-20102026)
+
 O contrato entre uma modificação e o serviço.
 Versão da porta: **2** (`API_DAS_MODIFICACOES`, em `src/hefesto_dualsense4unix/mods/__init__.py`). A faixa
 `">=1,<3"` aceita a 1 e a 2. O que entrou na 2 sem mudar a faixa: a extensão que o pede declara a permissão nova, e o
@@ -9,11 +42,11 @@ Hefesto que não a conhece recusa o manifesto com a frase.
 | entrou na porta 2 | desde |
 | --- | --- |
 | o `aviso` do manifesto e o `lancador.jogos` (a própria 2) | 19/10/2026 |
-| o `lancador.abrir`, o `mira.ligada`, o `vibracao.escala` e o tópico `jogo.estilo` | 14/11/2026 | <!-- ref-externa: método da porta das extensões, não do daemon -->
-| o `corpo.ligar`, o `responde` das ações e o campo `em_cena` do `perfil.trocou` (um campo a mais: quem não o lê segue igual) | 16/11/2026 | <!-- ref-externa: método da porta das extensões, não do daemon -->
-| o `alto_falante.ligar` | 29/11/2026 | <!-- ref-externa: método da porta das extensões, não do daemon -->
-| o `acessivel.ligar` | 03/12/2026 | <!-- ref-externa: método da porta das extensões, não do daemon -->
-| o `luz_do_mic.set` e o campo `perfil_de_antes` do `perfil.trocou` (um campo a mais: quem não o lê segue igual) | 14/12/2026 | <!-- ref-externa: método da porta das extensões, não do daemon -->
+| o `lancador.abrir`, o `mira.ligada`, o `vibracao.escala` e o tópico `jogo.estilo` | 14/11/2026 |
+| o `corpo.ligar`, o `responde` das ações e o campo `em_cena` do `perfil.trocou` (um campo a mais: quem não o lê segue igual) | 16/11/2026 |
+| o `alto_falante.ligar` | 29/11/2026 |
+| o `acessivel.ligar` | 03/12/2026 |
+| o `luz_do_mic.set` e o campo `perfil_de_antes` do `perfil.trocou` (um campo a mais: quem não o lê segue igual) | 14/12/2026 |
 | o `jogo` do `perfil.trocou` e a `chave` do `jogo.identidade` nomeiam o jogo sem appid pela `janela` que a extensão declarou, numa fonte só, e essa janela põe o jogo em cena com a extensão viva (o mesmo campo, com valor onde antes vinha `null`) | 15/12/2026 |
 | a linha de ponte do `jogo.memoria` (`{nome, ponte, hz}`, lida da caixa postal HP1 do prefixo) e o `modulo` do `memoria.varrer` | 20/12/2026 |
 | o tipo `nativo` das opções, o `dualsense_nativo` e a `rota_do_proton` do `jogo.identidade` e as `trilhas` do `acessorios.estado` (campos a mais: quem não os lê segue igual) | 20/12/2026 |
@@ -112,18 +145,18 @@ desconhecida ou um processo que não foi o supervisor que abriu fecham a conexã
 | `luz.set` | `{uniq, rgb: [r, g, b], brilho?, ate_ms?, efeito?}` | `escrever:luz` | o resultado do `led.set` com `devolve: true`, ou `{status: "coberto", vence}` |
 | `vibracao.set` | `{uniq, fraco, forte, ate_ms?, efeito?}` (0 a 255) | `escrever:vibracao` | o resultado do `rumble.set`, ou `{status: "coberto", vence}` |
 | `gatilho.set` | `{uniq, lado: esquerdo\|direito, modo, params, ate_ms?, efeito?}` (o `modo` e os `params` de «Os modos do gatilho») | `escrever:gatilho` | o resultado do `trigger.set` com `devolve: true`, ou `{status: "coberto", vence}` |
-| `haptica.registrar` | `{id, golpes: [[inicio_ms, dura_ms, frequencia_hz, amplitude]], repete?}` (o teto em «O teto e o mais forte») | `escrever:haptica` | `{status}` <!-- ref-externa: método da porta das extensões, não do daemon --> |
-| `haptica.tocar` | `{uniq, id, forca (0 a 1), lado: esquerdo\|direito, bpm?, ate_ms?, efeito?}` | `escrever:haptica` | `{status, pelo_motor}` <!-- ref-externa: método da porta das extensões, não do daemon --> |
+| `haptica.registrar` | `{id, golpes: [[inicio_ms, dura_ms, frequencia_hz, amplitude]], repete?}` (o teto em «O teto e o mais forte») | `escrever:haptica` | `{status}` |
+| `haptica.tocar` | `{uniq, id, forca (0 a 1), lado: esquerdo\|direito, bpm?, ate_ms?, efeito?}` | `escrever:haptica` | `{status, pelo_motor}` |
 | `som.registrar` | `{id, golpes: [...]}` (como o da háptica; o teto em «O teto e o mais forte») | `escrever:som` | `{status}` |
 | `som.tocar` | `{uniq, som: <id>\|recorte, volume (0 a 1), t?, dura_s? (0,05 a 5), efeito?}` | `escrever:som` | `{status}` |
 | `leds.set` | `{uniq, mascara (0 a 31), ate_ms, efeito?}` | `escrever:leds` | `{status}` |
-| `luz_do_mic.set` | `{uniq, aceso: true\|false\|null, ate_ms?, efeito?}` (`null` devolve a luz ao Hefesto, que volta a mostrar o mudo; o fim do prazo também; com o microfone aberto, `false` recusa com `-32011` e `data: {vence: "microfone", canal: "luz_do_mic"}`, e o `false` que já valia cai quando o microfone abre) | `escrever:luz_do_mic` | `{status}` | <!-- ref-externa: método da porta das extensões, não do daemon -->
+| `luz_do_mic.set` | `{uniq, aceso: true\|false\|null, ate_ms?, efeito?}` (`null` devolve a luz ao Hefesto, que volta a mostrar o mudo; o fim do prazo também; com o microfone aberto, `false` recusa com `-32011` e `data: {vence: "microfone", canal: "luz_do_mic"}`, e o `false` que já valia cai quando o microfone abre) | `escrever:luz_do_mic` | `{status}` |
 | `mira.peso` | `{uniq\|"todos", ganho (0,3 a 1), ate_ms (até 10000)}` | `escrever:mira` | `{status}` |
-| `mira.ligada` | `{uniq\|"todos", ligada: true\|false}` | `escrever:mira` | `{status, ligada}` | <!-- ref-externa: método da porta das extensões, não do daemon -->
+| `mira.ligada` | `{uniq\|"todos", ligada: true\|false}` | `escrever:mira` | `{status, ligada}` |
 | `vibracao.escala` | `{uniq, escala (0 a 1)}` | `escrever:vibracao` | `{status, escala}` |
-| `corpo.ligar` | `{uniq, som_no_corpo? (0 a 1), gatilhos?: {tipo, forca (0 a 1)}, ate_ms (1 a 10000)}` | `escrever:corpo` | `{status, corpo?, motivo?}` | <!-- ref-externa: método da porta das extensões, não do daemon -->
-| `alto_falante.ligar` | `{uniq, fonte?: jogo\|tudo, volume? (0 a 1), ate_ms (1 a 10000)}` | `escrever:alto_falante` | `{status, alto_falante?, motivo?}` | <!-- ref-externa: método da porta das extensões, não do daemon -->
-| `acessivel.ligar` | `{mao: direita\|esquerda\|desligada, ate_ms (1 a 2000), cursor?: {velocidade (1 a 12)}, rolagem?: {segurando?, velocidade? (1 a 5)}, botoes?: {<botão>: <ação>}, auto_clique?: {acao?, inicio_cps, teto_cps, ate_o_teto_ms, acelera?, curso_ate_o_teto?, ativar?}}` | `pedir:acessivel` | `{status, mao, cps_maximo, valendo?, estado?, atende?, modo?}` | <!-- ref-externa: método da porta das extensões, não do daemon -->
+| `corpo.ligar` | `{uniq, som_no_corpo? (0 a 1), gatilhos?: {tipo, forca (0 a 1)}, ate_ms (1 a 10000)}` | `escrever:corpo` | `{status, corpo?, motivo?}` |
+| `alto_falante.ligar` | `{uniq, fonte?: jogo\|tudo, volume? (0 a 1), ate_ms (1 a 10000)}` | `escrever:alto_falante` | `{status, alto_falante?, motivo?}` |
+| `acessivel.ligar` | `{mao: direita\|esquerda\|desligada, ate_ms (1 a 2000), cursor?: {velocidade (1 a 12)}, rolagem?: {segurando?, velocidade? (1 a 5)}, botoes?: {<botão>: <ação>}, auto_clique?: {acao?, inicio_cps, teto_cps, ate_o_teto_ms, acelera?, curso_ate_o_teto?, ativar?}}` | `pedir:acessivel` | `{status, mao, cps_maximo, valendo?, estado?, atende?, modo?}` |
 | `eventos.publicar` | `{topico, dados}` | `publicar:<tópico>` | `{publicado}` |
 | `acessorios.estado` | `{ligado?, nivel (0 a 10), perfil?, aparelhos: [...], conexoes: [...], ajustes?, linhas?, presentes?, situacao?, leituras?, maximos?, trilhas?}` | `ler:acessorios.gesto` ou `publicar:acessorios.estado` | `{recebido}` |
 | `luz.pulso` | `{uniq, cor: [r, g, b], cor_quente?, fundo (0 a 1), periodo_s}` ou `{uniq, parar: true}` | `pedir:luz.pulso` | `{aplicado, motivo, periodo_s?}` |
@@ -134,9 +167,9 @@ desconhecida ou um processo que não foi o supervisor que abriu fecham a conexã
 | `chave.ligar` | `{}` | a `chave` no manifesto instalado | `{ligada}` |
 | `tela.ver` | `{tela?: {regioes: [...]}}` | `ler:jogo.tela` | `{status}` |
 | `tela.parar` | `{}` | `ler:jogo.tela` | `{status}` |
-| `memoria.varrer` | `{tipo, valor}` | `ler:jogo.memoria` | `{token, contagem}`, e o `endereco` quando sobra um | <!-- ref-externa: método da porta das extensões, não do daemon -->
-| `memoria.refinar` | `{token, comparacao, valor}` | `ler:jogo.memoria` | `{token, contagem}`, e o `endereco` quando sobra um | <!-- ref-externa: método da porta das extensões, não do daemon -->
-| `extensao.resposta` | `{para: id, dados}` (até 64 KB) | a mensagem `para` ser desta extensão e estar à espera | `{entregue: true}` | <!-- ref-externa: método da porta das extensões, não do daemon -->
+| `memoria.varrer` | `{tipo, valor}` | `ler:jogo.memoria` | `{token, contagem}`, e o `endereco` quando sobra um |
+| `memoria.refinar` | `{token, comparacao, valor}` | `ler:jogo.memoria` | `{token, contagem}`, e o `endereco` quando sobra um |
+| `extensao.resposta` | `{para: id, dados}` (até 64 KB) | a mensagem `para` ser desta extensão e estar à espera | `{entregue: true}` |
 | `aparelho.abrir` | `{ficha, no}`, primeira e única palavra da conexão | `aparelhos` e o aparelho declarado | `{no}`, com o descritor do nó junto (`SCM_RIGHTS`) |
 
 O `uniq` que a extensão recebe (na lista, em todo envelope e em todo evento) é um apelido do controle, `ctl-` e 20
@@ -169,7 +202,7 @@ do controle deixa de estar no modo da extensão; só vale no controle cuja seç�
 (`-32013`) até a chave «Peso
 da mira» do jogo estar gravada, com o aviso do risco à conta visto, em `peso_da_mira_dos_jogos.json`.
 
-O `mira.ligada` (desde 14/11/2026) liga e desliga o giroscópio de um controle, ou de `todos`, enquanto a extensão <!-- ref-externa: método da porta das extensões, não do daemon -->
+O `mira.ligada` (desde 14/11/2026) liga e desliga o giroscópio de um controle, ou de `todos`, enquanto a extensão
 vale, com as guardas do `mira.peso`: só no controle cuja seção Controles está no modo da extensão (`todos` são esses,
 e sem nenhum volta `-32013`) e, num jogo com anticheat, só com a chave «Peso da mira» do jogo ligada. Com `ligada: false`, o ganho daquele controle é zero nas duas máscaras (os três eixos do giro que o pad
 virtual recebe saem zerados, e o analógico e o cursor que o giro move ficam parados); o acelerômetro passa. O giro
@@ -181,7 +214,7 @@ força; com mais de uma extensão vale a menor, e `1` devolve a força inteira. 
 «Parar tudo». Os dois valem por controle, de um a quatro, no cabo e no rádio; no Modo Nativo o jogo fala direto
 com o controle e nenhum dos dois age.
 
-O `corpo.ligar` (desde 16/11/2026) liga num controle o Som no corpo (o grave do som do jogo na vibração fina, com <!-- ref-externa: método da porta das extensões, não do daemon -->
+O `corpo.ligar` (desde 16/11/2026) liga num controle o Som no corpo (o grave do som do jogo na vibração fina, com
 `som_no_corpo` de 0 a 1) e o padrão dos motores no L2 e no R2 (`gatilhos: {tipo, forca}`, o `tipo` um dos padrões
 dos motores: `tranco`, `batida`, `onda`, `coice`, `pancada_do_lado`, `ressoar` ou `ricochete`), pelo mesmo motor do
 tato vivo que o perfil e a aba Jogar ligam. O pedido vale até `ate_ms` e se renova pedindo de novo antes do prazo; o
@@ -192,14 +225,14 @@ Bateria longa o corpo não toca e os motores descem à força da economia. No Mo
 direto com o controle: o pedido recusa (`-32011`, com `{canal: "corpo", modo}`), e o que já estava pedido cala ali.
 Vale por controle, de um a quatro, no cabo e no rádio. Com `som_no_corpo` pedido, a resposta diz o desfecho de agora
 em `corpo`: `tocando`, ou `cedeu` com o `motivo` (`sem_aparelho`, `forca_zero`, `sem_endpoint`, `jogo_no_endpoint`,
-`radio_cede`; o Pro e o 8BitDo respondem `sem_endpoint`). O toque de padrão registrado (`haptica.tocar`) honra a <!-- ref-externa: método da porta das extensões, não do daemon -->
+`radio_cede`; o Pro e o 8BitDo respondem `sem_endpoint`). O toque de padrão registrado (`haptica.tocar`) honra a
 mesma recusa: o rádio sem fatia livre cai no motor, o jogo no endpoint cai no nível de cada motor do tocador do
 aparelho, que soma ao rumble do jogo e nunca o apaga, e a Força em 0 não cai em caminho nenhum. O jogo que manda a
 háptica própria a um controle (um fluxo de quatro canais ou mais no nó de som dele) fica com ela (14/12/2026): ali o
-`haptica.tocar` e o `vibracao.set` recusam (`-32011`, com `{vence: "jogo", canal, motivo: "haptica_do_jogo"}`), o que <!-- ref-externa: método da porta das extensões, não do daemon -->
+`haptica.tocar` e o `vibracao.set` recusam (`-32011`, com `{vence: "jogo", canal, motivo: "haptica_do_jogo"}`), o que
 já tocava ou vibrava cala, e o controle volta a aceitar quando o fluxo some; os outros controles seguem.
 
-O `alto_falante.ligar` (desde 29/11/2026) pede, por controle e com prazo, a `fonte` do alto-falante dele (`jogo` é só o <!-- ref-externa: método da porta das extensões, não do daemon -->
+O `alto_falante.ligar` (desde 29/11/2026) pede, por controle e com prazo, a `fonte` do alto-falante dele (`jogo` é só o
 som que o jogo manda àquele controle; `tudo` é o som inteiro do computador) e o `volume` (de 0 a 1). Vale até `ate_ms` e
 se renova pedindo de novo; o pedido sem fonte nem volume solta o controle, e a extensão que sai leva os próprios. Ao
 soltar, a fonte volta à que valia antes (a escolha da tela ou do perfil) e o volume ao que estava, salvo se a tela o
@@ -208,7 +241,7 @@ Steam Input o jogo fala direto com o controle: o pedido recusa (`-32011`, com `{
 `alto_falante` `valendo`, ou `cedeu` com o `motivo` (`sem_aparelho`, `sem_endpoint`: o Pro e o 8BitDo não têm alto-falante
 nosso). Vale de um a quatro controles, no cabo e no rádio, e o controle que sai e volta recebe o pedido de novo.
 
-O `acessivel.ligar` (desde 03/12/2026) liga o Modo acessível: enquanto o pedido vale, o serviço move o cursor, clica e <!-- ref-externa: método da porta das extensões, não do daemon -->
+O `acessivel.ligar` (desde 03/12/2026) liga o Modo acessível: enquanto o pedido vale, o serviço move o cursor, clica e
 aperta teclas num mouse e num teclado virtuais só do modo, e o controle virtual de cada jogador fica ligado e em
 repouso, sem botão, eixo, gatilho, toque nem movimento (ver «O Modo acessível»).
 
@@ -289,7 +322,7 @@ Os tópicos de leitura são estes. `estado` é do controle do posto; `bateria`, 
   algo mudou além da faixa morta (2 num eixo, 0,01 num dedo; a ponta de um eixo sai sempre), no máximo 30 vezes por
   segundo, e o último valor sempre chega. O parado não sai; quem assina recebe o que já está fora do repouso, e o
   controle que sai manda o repouso uma vez. Vale em todo modo, inclusive o Nativo: a leitura só vê, nunca segura o
-  controle nem o touchpad (quem tira o controle do jogo é o `acessivel.ligar`, com permissão própria); <!-- ref-externa: método da porta das extensões, não do daemon -->
+  controle nem o touchpad (quem tira o controle do jogo é o `acessivel.ligar`, com permissão própria);
 - `movimento` (`ler:movimento`, `nome: "controle.movimento"`): o giroscópio e o acelerômetro de QUALQUER controle,
   de P1 a P4, cabo ou Bluetooth: `{uniq, jogador, transporte, giro: {x, y, z}, acel: {x, y, z}}`. `giro` é a
   velocidade angular em graus por segundo (duas casas) e `acel` a aceleração em g (três casas; parado, o módulo
@@ -323,7 +356,7 @@ Os demais são do jogo e do perfil, e cada um é uma permissão à parte:
   `pedido` é o que o jogo mandou; `efetivo` é o que chegou aos motores (`[0, 0]` quando o par fixado pela tela
   vence ou a escrita foi recusada), e a batida segue o `efetivo`. `jogo` diz o `efetivo` por lado do controle
   (`esq` é o motor forte, `dir` o fraco; `pedido` e `efetivo` ficam na ordem `[fraco, forte]`); o campo `toques`,
-  que vinha da seção dos meus toques, saiu junto com a seção (D-3011-MEUS-TOQUES-SAI-DO-PRODUTO).
+  que vinha da seção dos meus toques, saiu junto com a seção.
   `jogador` é o número que o controle acende agora (ou `null`); `t` é
   o `time.monotonic()` do serviço. Enquanto o `efetivo` não for zero o evento se repete a cada 250 ms, mesmo
   sem valor novo: quem acompanha para o aparelho dele quando a batida some. O teto é de 60 por segundo por
@@ -414,10 +447,10 @@ Os demais são do jogo e do perfil, e cada um é uma permissão à parte:
   [{jogador, estilo}], t}`, em que `estilo` é a chave do catálogo dos estilos
   (`src/hefesto_dualsense4unix/profiles/estilos_de_jogo.py`, como `terror`, `fps`, `corrida`, `luta`) do perfil
   que vale, ou `null` (sem estilo, fora do catálogo, ou sem jogo aberto: desde 16/11/2026 o estilo do perfil só
-  vale com o jogo em cena, pelo `em_cena` do `perfil.trocou`, o do serviço para `estilo` e o de cada controle para o <!-- ref-externa: tópico do barramento, não método do daemon -->
+  vale com o jogo em cena, pelo `em_cena` do `perfil.trocou`, o do serviço para `estilo` e o de cada controle para o
   dele; o jogo nativo sem appid também está em cena, e o perfil do jogo que fechou não deixa o estilo dele), e
   `jogo` a mesma chave do `perfil.jogo` (`null` no jogo sem appid, com o estilo dele). Sai do
-  `perfil.trocou` só quando o estilo, o jogo ou o estilo de um controle muda: ao abrir e ao trocar de jogo. É <!-- ref-externa: tópico do barramento, não método do daemon -->
+  `perfil.trocou` só quando o estilo, o jogo ou o estilo de um controle muda: ao abrir e ao trocar de jogo. É
   estado: quem assina depois recebe o de agora logo na assinatura.
 - `sistema.som` (`ler:sistema.som`, ensaio) entrega `nome: "sistema.som"`: `{t, nivel}`, o volume do som que toca
   na saída padrão do computador, com `nivel` de 0 a 1 (o pico da janela, nunca o áudio). Ao contrário do
@@ -493,7 +526,7 @@ devagar perde toques velhos, nunca a última borda de um botão.
 
 ## O Modo acessível
 
-Com a permissão `pedir:acessivel` (desde 03/12/2026), a extensão pede `acessivel.ligar` e o serviço vira o controle em <!-- ref-externa: método da porta das extensões, não do daemon -->
+Com a permissão `pedir:acessivel` (desde 03/12/2026), a extensão pede `acessivel.ligar` e o serviço vira o controle em
 mouse e teclado para quem joga no Modo acessível. O modo é um para todos os controles, de um a quatro, no cabo e no
 rádio: o pedido não leva `uniq`, e o controle que sai e volta, na mesma porta ou em outra, entra no modo ao voltar.
 Cada chamada traz o estado inteiro e troca o anterior da mesma extensão; renovar é chamar de novo. Uma extensão por
@@ -597,13 +630,12 @@ e cada controle que o último `vibracao.set` da extensão deixou acima de zero r
 em que o jogo ou outra extensão ainda vibra: nenhum motor fica preso.
 
 O par de um `vibracao.set` vale por 3 s
-(`TETO_DO_RUMBLE_FIXADO_S` em `src/hefesto_dualsense4unix/daemon/subsystems/rumble.py:16`): sem um novo pedido
-nesse prazo, o serviço o solta
-(`TETO_DO_RUMBLE_FIXADO_S` em `src/hefesto_dualsense4unix/daemon/subsystems/rumble.py:378`). Quem quer uma
+(`TETO_DO_RUMBLE_FIXADO_S` em `src/hefesto_dualsense4unix/daemon/subsystems/rumble.py`): sem um novo pedido
+nesse prazo, o serviço o solta (`reassert_rumble`, no mesmo arquivo). Quem quer uma
 vibração contínua repete o pedido antes dos 3 s. A resposta de sucesso não garante o motor: no Modo Nativo, e com o `uniq` de um controle fora da
 mesa, a resposta traz `status: "recusado"`, o `desfecho` e o `motivo` na frase
-(`RUMBLE_RECUSADO_MODO_NATIVO` em `src/hefesto_dualsense4unix/daemon/ipc_handlers.py:3853`,
-`RUMBLE_RECUSADO_ALVO_AUSENTE` em `src/hefesto_dualsense4unix/daemon/ipc_handlers.py:3869`). Quem acompanha o
+(`RUMBLE_RECUSADO_MODO_NATIVO` e `RUMBLE_RECUSADO_ALVO_AUSENTE`, em
+`src/hefesto_dualsense4unix/daemon/subsystems/rumble.py`). Quem acompanha o
 resultado lê o `status`.
 
 Quem faz CADA controle vibrar (não só o do posto) pede `controles.lista`: os controles ligados agora, cada um
@@ -659,7 +691,7 @@ código.
 
 ## O teto e o mais forte
 
-Toda escrita de extensão (`luz.set`, `vibracao.set`, `gatilho.set`, `haptica.tocar`, `som.tocar`, `leds.set` e `luz_do_mic.set`) vai <!-- ref-externa: método da porta das extensões, não do daemon -->
+Toda escrita de extensão (`luz.set`, `vibracao.set`, `gatilho.set`, `haptica.tocar`, `som.tocar`, `leds.set` e `luz_do_mic.set`) vai
 à fonte de fora do tato vivo (`FonteDeFora` em `src/hefesto_dualsense4unix/daemon/subsystems/tato_vivo.py`), que
 divide o mesmo teto dos efeitos do Hefesto: 12 escritas por segundo por controle e 40 no total. A escrita que não
 cabe recebe `-32014`, nunca o silêncio. A ordem é sempre a mesma: o modo, o mais forte, o teto.
@@ -682,16 +714,16 @@ cabe recebe `-32014`, nunca o silêncio. A ordem é sempre a mesma: o modo, o ma
   `{status: "coberto", vence}` e sai sozinho quando volta a ser o mais forte. O pedido sem prazo que perde
   recebe `-32011` com `data: {vence: "jogo" | "extensao:<id>", canal}`. Um pedido com tudo em zero solta o canal
   sem gastar o teto.
-- **A háptica e o som.** O áudio nunca cruza a porta: a extensão registra o padrão uma vez (`haptica.registrar`, <!-- ref-externa: método da porta das extensões, não do daemon -->
+- **A háptica e o som.** O áudio nunca cruza a porta: a extensão registra o padrão uma vez (`haptica.registrar`,
   `som.registrar`; até 16 golpes de até 4 s, 32 padrões por extensão; o `id` em minúsculas) e pede pelo `id`.
   O padrão com `repete` toca no `bpm` pedido até o prazo, e o teto conta o pedido, não cada batida. O
   `som.tocar` com `som: "recorte"` toca no alto-falante o recorte do estalo do jogo cujo `t` veio no `jogo.som`.
   Com `dura_s` (de 0,05 a 5), o som se corta naquela duração; o som mais curto que o corte toca inteiro.
-- **O rádio.** Pelo Bluetooth, sem vaga na ponte do controle, o `haptica.tocar` toca o mesmo padrão em pulsos do <!-- ref-externa: método da porta das extensões, não do daemon -->
+- **O rádio.** Pelo Bluetooth, sem vaga na ponte do controle, o `haptica.tocar` toca o mesmo padrão em pulsos do
   motor (`pelo_motor: true`) e o `som.tocar` recusa com `-32015`.
 - **As luzes de jogador.** O bit 0 da `mascara` é a luz da esquerda. No fim do `ate_ms` o serviço devolve as luzes
   que o controle mostrava antes.
-- **A luz e o gatilho.** A escrita do `luz.set` e do `gatilho.set` vai a uma camada própria do controle, acima do <!-- ref-externa: método da porta das extensões, não do daemon -->
+- **A luz e o gatilho.** A escrita do `luz.set` e do `gatilho.set` vai a uma camada própria do controle, acima do
   perfil e da escolha da aba, e nunca vira escolha da aba. A camada some quando o pedido vence (`ate_ms`, ou os
   3 s do pedido sem prazo), quando o pedido sai todo em zero (no gatilho, `Off`) e quando a extensão sai: o
   controle volta ao valor resolvido de antes, o perfil ou a escolha da aba, por controle e por lado do gatilho, sem
@@ -792,7 +824,7 @@ saem com a sprint de cada uma.
 
 ### O perfil do jogo
 
-Desde 08/12/2026 (D-3011-UM-PERFIL-POR-JOGO-TAMBEM-NO-EMULADOR), todo jogo que o leitor ou o `lancador.jogos`
+Desde 08/12/2026, todo jogo que o leitor ou o `lancador.jogos`
 entrega ganha o seu perfil, e a identidade dele é `jogo:<id da extensão>:<chave>`, nunca a classe da janela. A
 regra do perfil é uma só, na semeadura e no «Criar» da aba Experimental (`profiles/loader.regra_do_jogo`):
 
@@ -803,7 +835,7 @@ regra do perfil é uma só, na semeadura e no «Criar» da aba Experimental (`pr
 - o jogo sem janela própria e sem título fica no «todos os jogos», que segue valendo para a ROM sem título.
 
 Entre os perfis que casam a janela, vence o que o Hefesto criou sozinho para o jogo, antes da prioridade, e
-entre dois títulos que casam vence o mais longo (D-3011-O-PERFIL-CRIADO-SOZINHO-VENCE-E-A-PILULA-PRIORIZAR).
+entre dois títulos que casam vence o mais longo.
 
 ### O leitor no manifesto
 
@@ -828,7 +860,7 @@ a pasta de jogos num disco externo se lê ali como fora da caixa:
   não acha nada, então a extensão que o usa declara no `hefesto` a versão que o traz. A linha do «sim» diz a pasta
   resolvida de quem usa («Alcançar ~/.config/dolphin-emu/Dolphin.ini.», ou `~/.cfg/...` com o XDG mudado), nunca a
   variável: sem o XDG mudado a linha sai igual à da fonte literal e o «sim» aceito vale; a fonte que não entra na caixa não
-  pede «sim» (D-0512-A-FONTE-DO-XDG-SE-DIZ-PELA-PASTA-RESOLVIDA). Nunca o que roda na sessão ou
+  pede «sim». Nunca o que roda na sessão ou
   guarda chave (os rc de shell, `.config/autostart`, `.config/systemd`, `.config/environment.d`, `.config/fish`,
   `.config/zsh`, as pastas do próprio Hefesto, `.local/share/applications`, `.local/bin`, `.local/lib`,
   `site-packages`, `.ssh`, `.gnupg`; o padrão que os alcança também recusa). A mudança de um deles é o que faz a
@@ -901,7 +933,7 @@ que não chegou inteira (`estado` diferente de `LIDO`, ou com linhas que não se
 #### O emulador e a ROM
 
 O emulador abre o jogo pelo caminho da ROM, e a regra do `abrir` aceita, no atalho, um termo com `/` só quando ele é o
-`caminho` que o leitor entregou para aquele mesmo jogo e passa em tudo isto (D-3011-O-ATALHO-ACEITA-SO-A-ROM-ACHADA): o
+`caminho` que o leitor entregou para aquele mesmo jogo e passa em tudo isto: o
 caminho é absoluto, sem quebra de linha e sem `..`; nem ele, pelo texto, nem o seu `realpath` caem onde um processo de
 extensão escreve (as pastas da caixa, isto é, o código e os dados das extensões, `/dev` e `/proc`, e as `fontes` do
 fixador e do configurador desta e de toda extensão ligada); o `realpath` é um arquivo regular; e ele mora dentro da
@@ -922,7 +954,7 @@ não ganhariam o atalho, e por quê.
 
 ### O fixador no manifesto
 
-O Proton fixado vale para todo jogo instalado, de qualquer lançador (D-3010-O-PIN-DO-PROTON-VALE-PARA-TODO-JOGO).
+O Proton fixado vale para todo jogo instalado, de qualquer lançador.
 O Hefesto não conhece o formato da configuração de um lançador que é extensão: quem sabe fixar é a configuração, pelo
 `lancador.fixador`. O vigia da Steam, o install e o «Aplicar soluções» o rodam na mesma caixa do leitor, sem
 rede, com a `HOME` só das `fontes`, graváveis, e das pastas da última leitura; o «sim» da extensão lista as `fontes`
@@ -964,7 +996,7 @@ Só nelas ele extrai o Proton conferido do cache, e nunca numa pasta que o manif
 
 O emulador que lê o servidor DSU do Hefesto (o Dolphin, o Azahar) só recebe o giro e o toque do controle com a
 configuração do emulador apontada para o servidor, e quem sabe o formato do arquivo é a extensão, pelo
-`lancador.configurador` (D-0512-O-EMULADOR-SE-CONFIGURA-PELO-MENU-DA-EXTENSAO). O ⋮ da extensão ligada que o
+`lancador.configurador`. O ⋮ da extensão ligada que o
 declara ganha «Ligar movimento e toque», logo depois do «Atualizar»; ligado, o mesmo item vira «Desfazer movimento e
 toque». Com o emulador aberto (um processo deste lar com o nome de um dos `comandos`), o item fica apagado, com a
 dica «Feche o <rótulo> antes», e o clique recusa sem rodar nada. O Hefesto o roda na caixa do fixador, sem rede,
@@ -1077,8 +1109,7 @@ escrever nada:
   esmaecer (`0x20` do byte 43), e depois o número do jogador. Na camada do Modo acessível ficam no medidor enquanto
   a camada vale; `para` as apaga;
 - o pulso da barra, só com o perfil num estilo que uma extensão declara com `pulso: true`,
-  `ajustes.pulso_da_barra` ligado e a permissão `pedir:luz.pulso` (06/12/2026,
-  D-0612-O-ESTILO-PEDIDO-VEM-DA-EXTENSAO-QUE-O-TRAZ). O `luz.pulso` leva a cor, a `cor_quente` (a cor esquenta com o nível), o `fundo` (a fração
+  `ajustes.pulso_da_barra` ligado e a permissão `pedir:luz.pulso` (06/12/2026). O `luz.pulso` leva a cor, a `cor_quente` (a cor esquenta com o nível), o `fundo` (a fração
   do brilho no vale, de 0 a 0,5) e o `periodo_s`, que o serviço limita a 1 a 4 s: nunca mais de um ciclo por
   segundo, sempre em curva, no máximo 15 escritas por segundo. Com `ajustes.sem_pisca`, o brilho só acompanha
   o nível (10 % no 1, o brilho do perfil no 10), devagar. A recusa do motor volta como `aplicado: false` e um
@@ -1134,7 +1165,7 @@ código da extensão na tela. Cada `opcoes[]` tem `id`, `rotulo`, `tipo` e, opci
   Nativo a linha fica apagada e diz por quê. A extensão lê o atalho como lê as outras opções e o aplica pelo tópico
   `botoes`. Os `jogos` com `so_os_marcados` mostram só os marcados, em duas colunas (três a partir de 13), com o «· aberto» do jogo em
   cena e, com `mostra` (o id de uma opção que vale por jogo), um botão com o valor daquela opção no jogo, que leva o «Para»
-  a ele; a busca embaixo acha nos jogos que os lançadores desta máquina têm, com ou sem perfil, e acrescenta.
+  a ele; a busca embaixo acha nos jogos que os lançadores deste PC têm, com ou sem perfil, e acrescenta.
   O `alvo` (desde 08/12/2026) é a faixa «Ao vivo» de baixo, sem grupo nem valor, um só e nunca junto do `livre`, com
   `teto` (o id de um `deslizante`): a trilha dos cliques por segundo que chegam ao alvo, contados na própria janela,
   a linha tracejada no valor do `teto`, o número de agora, o alvo com a conta e o «Zerar». A conta é da tela: não
@@ -1155,7 +1186,7 @@ código da extensão na tela. Cada `opcoes[]` tem `id`, `rotulo`, `tipo` e, opci
   O `carregador` do manifesto (opcional, desde 05/12/2026, da lista fechada `CARREGADORES_DE_MOD`, hoje só `ue4ss`,
   sem permissão nova) é o carregador de mod que o jogo recebe: o Hefesto grava o nome ao lado da chave quando a chave é
   ligada pela janela da extensão, a extensão nunca o grava, e o override (`WINEDLLOVERRIDES`) chega ao ambiente do
-  jogo só com a chave ligada (D-0512-O-CARREGADOR-SE-DECLARA-NO-MANIFESTO-E-O-HEFESTO-O-GRAVA). O Hefesto de antes
+  jogo só com a chave ligada. O Hefesto de antes
   recusa o campo: a extensão que o declara pede no `hefesto` a versão que o traz.
   O `nativo` (desde 20/12/2026) é a chave do jogo nativo do jogo da janela: ligada, a escada de rotas do Proton
   procura o suporte próprio do jogo ao DualSense; desligada, o jogo abre sem a variável da rota e o `jogo.identidade`
@@ -1213,7 +1244,7 @@ código da extensão na tela. Cada `opcoes[]` tem `id`, `rotulo`, `tipo` e, opci
   bytes, até 256 KB e de 16 a 1024 px de lado (nunca SVG), e o `json` vale a qualquer extensão, até 64 KB. O valor da
   opção é o nome do arquivo de origem, só para a tela; vazio é «nada importado». A linha mostra o nome, a pasta
   (trocar) e o × (tirar); importar grava só o arquivo e não muda nenhuma outra opção (fora da extensão de tema).
-- **`em_uso_com`** (desde 20/12/2026, D-2012-IMPORTAR-A-RECEITA-NAO-MUDA-O-AJUSTE): só no `importar`, um par
+- **`em_uso_com`** (desde 20/12/2026): só no `importar`, um par
   `{id: valor}` de outra opção `escolha` (o valor é uma das escolhas) ou `ligado` (`true` ou `false`). Enquanto a
   outra opção não vale isso, a linha do arquivo importado mostra «Fora de uso» ao lado do nome; sem o campo, nunca.
   Recusam o manifesto: o campo fora do `importar`, mais de um par, o par consigo mesma e o alvo que não existe ou
@@ -1227,18 +1258,18 @@ código da extensão na tela. Cada `opcoes[]` tem `id`, `rotulo`, `tipo` e, opci
   cada opção é uma pílula com o rótulo, acesa quando ligada. Desde 16/11/2026, a pílula de opção com `canal` leva
   a trilha do que chegou àquela peça nos últimos segundos, e a opção com leitura no `leituras` do estado leva, ao
   lado do rótulo, a frase e o medidor da leitura.
-  Desde 21/12/2026 (D-2012-A-JANELA-DO-IMERSAO-LIMPA-NA-DIRECAO-A), fora do painel, os cartões ficam numa grade de
+  Desde 21/12/2026, fora do painel, os cartões ficam numa grade de
   colunas iguais (até cinco por fileira) e de mesma altura na fileira; a linha do título `ligado` é o interruptor no
   canto e a `deslizante` é a barra logo abaixo do nome. Até duas linhas `escolha` ou `cor` ficam no pé do cartão; com
   mais, as `ligado` viram pílulas no pé e as outras se guardam atrás de uma seta, que abre e fecha o detalhe.
 - **`marca`** (desde 16/11/2026): até 12 letras, como «Terror» no efeito que só toca naquele estilo. Vale a da
-  primeira opção do cartão que a declara. Desde 21/12/2026 (D-2012-A-JANELA-DO-IMERSAO-LIMPA-NA-DIRECAO-A), a marca
+  primeira opção do cartão que a declara. Desde 21/12/2026, a marca
   deixa de ser selo no cartão: os cartões se juntam por marca, cada grupo sob um título com o nome dela, e os sem marca
   vêm primeiro, sob «Todo estilo»; sem marca nenhuma na aba, não há título.
 - **`canal`** (desde 16/11/2026): `haptica`, `vibracao`, `gatilho`, `luz`, `leds`, `som`, `mira`, `microfone` ou `tela`, a
   peça do controle de que a opção fala. Com o pedaço `controle` no `agora`, o ponteiro sobre a linha (ou sobre o
   cartão da linha) acende aquela peça no desenho. Os dois entram depois da 0.9.5.4, com a mesma `api` 2; o Hefesto de
-  antes recusa o manifesto pelo campo. Desde 20/12/2026 (D-2012-A-JANELA-DO-IMERSAO-LIMPA-NA-DIRECAO-A) o canal
+  antes recusa o manifesto pelo campo. Desde 20/12/2026 o canal
   `tela` diz o sentido que lê a tela do jogo, aceso pela leitura da opção (nível acima de zero). Uma aba com um
   cartão de duas opções `ligado` ou mais com canal do que o controle sente (`haptica`, `luz` e `leds` só ele tem) e
   outro com canal do que ele escuta (`microfone`, `mira` e `tela` só ele tem) vira o painel, sem pedir ação nem
@@ -1316,7 +1347,7 @@ ele mostra; sem nenhuma das duas o manifesto é recusado. O `parar_tudo` não pe
 `ipc.sock`, não esta porta):
 
 - `mods.agora {mod}` devolve o último `acessorios.estado` daquela extensão, `{mod, ligado, nivel, perfil,
-  aparelhos, conexoes, ajustes}`, mais `ao_vivo` (com a extensão conectada), `linhas`, `presentes`, `limiar`, `trilhas` e <!-- noqa-acento: chave do estado -->
+  aparelhos, conexoes, ajustes}`, mais `ao_vivo` (com a extensão conectada), `linhas`, `presentes`, `limiar`, `trilhas` e
   `jogo` (o jogo em cena) quando os há. O `ao_vivo` (desde 16/11/2026) é `{controles: [{jogador, cor, apertados?}], escritas: [{canal,
   controle, ha_ms, todos?, efeito?}]}`: os controles ligados, com o nome do plástico, e a última escrita de cada canal em
   cada controle nos últimos 2 s (há quantos milissegundos), sem o `uniq`. O `controle` é o lugar do controle na
@@ -1332,9 +1363,9 @@ ele mostra; sem nenhuma das duas o manifesto é recusado. O `parar_tudo` não pe
   escrita de cada canal, de no máximo 4 controles (o quinto tira o que escreveu há mais tempo) e mais a de todos,
   e esquece tudo quando a extensão publica `ligado: false` ou fecha a última conexão. O `efeito` (desde 29/11/2026) é o
   nome que a extensão deu à escrita no próprio pedido (`efeito`, um texto de até 30 letras, numa linha), na `luz.set`,
-  `vibracao.set`, `gatilho.set`, `haptica.tocar`, `som.tocar`, `leds.set` e `luz_do_mic.set` <!-- ref-externa: método da porta das extensões, não do daemon -->: a porta o guarda com a escrita que passou
+  `vibracao.set`, `gatilho.set`, `haptica.tocar`, `som.tocar`, `leds.set` e `luz_do_mic.set`: a porta o guarda com a escrita que passou
   e o entrega no `ao_vivo`; o que não serve se ignora, e a escrita vale do mesmo jeito. A escrita sem o `efeito` apaga o
-  da anterior no mesmo canal e controle. Sem conexão viva da extensão, ou quando a conexão cai, volta o estado vazio (`ligado: false`), e a <!-- noqa-acento: chave do estado -->
+  da anterior no mesmo canal e controle. Sem conexão viva da extensão, ou quando a conexão cai, volta o estado vazio (`ligado: false`), e a
   coluna mostra cada pedaço vazio, sem número. Com o `ligado: false` da própria extensão (o «Parar tudo»), o nível
   e o perfil ficam vazios e as conexões e os aparelhos seguem como a extensão os publicou, na janela e na aba Conexões. A janela pergunta no máximo duas vezes por segundo, fora do tique,
   e desenha só os pedaços do `agora`;
@@ -1358,7 +1389,7 @@ Três peças fazem a janela AGIR em vez de só mostrar. As três pedem `publicar
   O `cartao` (desde 16/11/2026, até 30 letras) põe o botão no pé do cartão de opções de mesmo nome, na aba do
   `grupo`, e não na barra da aba; o cartão que não aparece leva o botão junto, e o cartão de chaves que tem botão
   nunca vira a fileira de chaves. O `cartao` que nenhuma opção declara recusa o manifesto. A ação dos aparelhos não o declara.
-  Desde 21/12/2026 (D-2012-A-JANELA-DO-IMERSAO-LIMPA-NA-DIRECAO-A), o botão de cartão com `icone` é só o ícone, no
+  Desde 21/12/2026, o botão de cartão com `icone` é só o ícone, no
   canto do título, com o `rotulo` no nome acessível e a `dica` (ou a frase da resposta) no texto do ponteiro.
   Desde 20/11/2026, a ação pode levar `dica` (até 120 letras, o texto do ponteiro sobre o botão) e `pedida: true`: o
   botão só aparece quando o `acoes` do estado nomeia a ação, com o texto dele ao lado. A `pedida` mora na barra da
@@ -1403,9 +1434,9 @@ Três peças fazem a janela AGIR em vez de só mostrar. As três pedem `publicar
   troca, o soltar que o serviço recusa (ou que volta `{enviado: false}`) devolve a barra e o botão ao modo de
   antes; o botão pisca e a frase vai ao diário. `modos` fora do `livre` recusa o manifesto.
 - **`aparelhos_controles`**: `{grupo}`, a aba em que moram os `controles` que cada aparelho declara no
-  `acessorios.estado`. O aparelho com `controles` tem `id`, e leva até 6 deles, `{id, tipo, valor, opcoes?, rotulo?, <!-- noqa-acento: chave do estado -->
+  `acessorios.estado`. O aparelho com `controles` tem `id`, e leva até 6 deles, `{id, tipo, valor, opcoes?, rotulo?,
   dica?, icone?}`, com ids sem repetição e nenhum igual ao de uma das `aparelhos_acoes` (o clique dos dois chega como a
-  mesma `extensao.acao`, com `acao` e `alvo`, e a porta recusa o estado dizendo o id). O `tipo` é `chave` (`valor` verdadeiro ou falso), `paleta` (`opcoes` = <!-- noqa-acento: chave do estado -->
+  mesma `extensao.acao`, com `acao` e `alvo`, e a porta recusa o estado dizendo o id). O `tipo` é `chave` (`valor` verdadeiro ou falso), `paleta` (`opcoes` =
   `[{id, cor, rotulo?}]`, a `cor` em `#rrggbb` ou uma lista de até 3 cores, desenhada como um ponto em fatias; o
   `rotulo` é a dica do ponto) ou `escolha` (`opcoes` = `[{id, rotulo}]`); a paleta e a escolha levam de 1 a 16
   opções, e o `valor` das duas é o `id` de uma opção ou `null`. O `rotulo` (até 30 letras) nomeia a linha do controle
@@ -1417,8 +1448,7 @@ Três peças fazem a janela AGIR em vez de só mostrar. As três pedem `publicar
   a aba existe sempre que o manifesto a declara e, sem aparelho com controle, mostra a linha vazia. Como em toda a
   janela, o aparelho com `ligado` falso ou `estado` diferente de `ligado` aparece apagado. O cartão mostra o `valor` do estado: o clique pede, e o valor novo
   só aparece quando a extensão o devolve. Um controle torto recusa o estado inteiro, com a frase.
-- **O deslizante do aparelho, a cor do plástico e o cartão sem «Desligado»** (21/12/2026,
-  D-2012-A-JANELA-DO-IMERSAO-LIMPA-NA-DIRECAO-A). O controle do aparelho pode ser também `deslizante`, com
+- **O deslizante do aparelho, a cor do plástico e o cartão sem «Desligado»** (21/12/2026). O controle do aparelho pode ser também `deslizante`, com
   `minimo`, `maximo` e `passo` no lugar de `opcoes` (`minimo` menor que `maximo`, `passo` positivo que divide a
   faixa em até 21 valores) e a `unidade` opcional (até 4 letras, escrita ao lado do número). O `valor` é um número
   na faixa, ou `null`, e a porta o leva ao degrau mais perto; os degraus saem publicados como `opcoes` (`id` = o
@@ -1519,7 +1549,7 @@ Com `rede:local` ou `rede:internet` e com o `pasta` na máquina, a caixa tem um 
 rede da casa respondem, e do `127.0.0.1` da máquina só as portas que o manifesto declara.
 
 ```json
-"portas": {"da_casa": [{"porta": 12345, "nome": "o servidor de aparelhos desta máquina"}],
+"portas": {"da_casa": [{"porta": 12345, "nome": "o servidor de aparelhos deste PC"}],
            "para_a_casa": [{"porta": 20010, "nome": "a ponte que os jogos usam"},
                            {"porta": 30010, "nome": "a ponte que os jogos usam"}]}
 ```
@@ -1534,7 +1564,7 @@ rede da casa respondem, e do `127.0.0.1` da máquina só as portas que o manifes
 
 A mesma porta (e protocolo) não se repete, e `portas` sem rede recusa o manifesto. A ponte que outro programa da
 máquina já escuta fica de fora, e a extensão abre assim mesmo. Sem o `pasta`, a caixa com rede fica no espaço de rede da
-casa, e o «sim» diz que a rede inclui os serviços desta máquina.
+casa, e o «sim» diz que a rede inclui os serviços deste PC.
 
 Desde 05/12/2026, `rede:maquina` é o menor alcance com rede: com o `pasta`, a caixa tira toda rota de fora (IPv4 e
 IPv6) e não põe nenhuma de volta, e sobram o loopback da caixa e as `portas` declaradas, nos dois sentidos; o DNS não entra.
@@ -1636,7 +1666,7 @@ pedido. O que a extensão escreve na seção passa pela porta, como qualquer esc
 
 ## O gesto da extensão (o que o manifesto declara)
 
-Desde 05/12/2026 (D-0512-A-EXTENSAO-GANHA-SO-O-GESTO-DO-PS), a extensão com processo e a permissão `gesto`
+Desde 05/12/2026, a extensão com processo e a permissão `gesto`
 declara um ato só, que aparece na lista de cada gesto do PS da aba Navegação, num grupo com o nome da extensão:
 
 ```json
@@ -1654,8 +1684,7 @@ extensão desligada ou removida, o ato sai da lista e o gesto que o fazia mostra
 
 ## Os estilos que a extensão pede
 
-O campo `estilos` declara inteiros os estilos de jogo que a extensão traz (06/12/2026,
-D-0612-O-ESTILO-PEDIDO-VEM-DA-EXTENSAO-QUE-O-TRAZ): `chave`, `rotulo`, `cor` (a família da luz), `brilho`,
+O campo `estilos` declara inteiros os estilos de jogo que a extensão traz (06/12/2026): `chave`, `rotulo`, `cor` (a família da luz), `brilho`,
 `gatilho` (um dos do catálogo), `vibracao`, `porque`, `sem_timbre` (o rumble sem timbre), `pulso` (libera o
 `luz.pulso`) e, se quiser, `botoes` (o molde do Mapa do controle). Instalada, a extensão põe o estilo no catálogo;
 ligada, ele aparece onde se escolhe o estilo do perfil (Perfis, Navegação, o Mapa do controle); desligada, não
@@ -1665,14 +1694,13 @@ botões que um perfil não aceita, o repetido e o estilo só pela chave recusam 
 em cena chega à extensão pelo tópico `jogo.estilo` (`ler:jogo.estilo`).
 
 A extensão que troca a chave de um estilo declara as de antes em `chaves_antigas` (até 8, na forma da chave, fora
-do catálogo e sem a própria; D-0612-O-ESTILO-TRAZIDO-GUARDA-AS-CHAVES-ANTIGAS): com a extensão instalada, o perfil que
+do catálogo e sem a própria): com a extensão instalada, o perfil que
 guarda uma chave antiga segue no estilo, e o `jogo.estilo` diz a chave de hoje. O arquivo do perfil não se
 reescreve; o `perfil.jogo` leva a chave que o arquivo guarda, e a extensão que o lê reconhece também as antigas.
 
 O campo `receitas_de_ambiente` traz as receitas de ambiente que só os jogos da extensão precisam, na forma de uma
 linha de `docs/data/receitas-de-ambiente.csv` (`id`, `sinais`, `variavel` `WINEDLLOVERRIDES`, `valor`, `peca` no
-próprio sinal ou ao lado do executável); valem só com a extensão ligada, com o id da extensão no id da receita
-(D-0612-A-RECEITA-DE-AMBIENTE-DE-UMA-EXTENSAO-MORA-NO-MANIFESTO).
+próprio sinal ou ao lado do executável); valem só com a extensão ligada, com o id da extensão no id da receita.
 
 ## A extensão de tema
 
@@ -1831,7 +1859,7 @@ Três tetos guardam o laço que serve os quatro controles, iguais para qualquer 
 
 O pedido é da extensão, não da conexão que o fez, e vale enquanto a extensão tiver uma conexão na porta. Quando
 uma conexão fecha e outra da mesma extensão segue viva, fica tudo o que a extensão pediu: os padrões de
-`haptica.registrar` e `som.registrar`, os toques em curso, os pedidos de luz, gatilho, leds e vibração, o <!-- ref-externa: método da porta das extensões, não do daemon -->
+`haptica.registrar` e `som.registrar`, os toques em curso, os pedidos de luz, gatilho, leds e vibração, o
 `corpo.ligar`, o `alto_falante.ligar`, o `mira.peso`, o `mira.ligada: false`, a `vibracao.escala` e o último
 `acessorios.estado`, dado por qualquer uma das conexões. Sai sempre o que é da própria conexão: as tarefas, as
 assinaturas, as funções do acessório publicadas pela conexão e os motores que a conexão deixou ligados, se nenhum
@@ -1845,9 +1873,9 @@ Além dos códigos do IPC principal (`-32700`, `-32600`, `-32601`, e `-32003` pa
 | código | quando |
 | --- | --- |
 | `-32010` | falta a permissão (a mensagem nomeia: «falta a permissão ler:botoes») |
-| `-32011` | o pedido é mais fraco que o pedido vivo no canal, do jogo ou de outra extensão (`data.vence`), ou o controle está no Modo Nativo (no canal que o jogo usa) ou no Steam Input (`data.modo`), ou o jogo manda a háptica própria àquele controle (`haptica.tocar` e `vibracao.set`, `data.motivo: "haptica_do_jogo"`); no `luz_do_mic.set`, apagar a luz com o microfone aberto (`data: {vence: "microfone", canal: "luz_do_mic"}`); no `acessivel.ligar`, o Modo Nativo ou o Steam Input (`data: {canal: "acessivel", modo}`) e a outra extensão com o modo valendo (`data: {canal: "acessivel", vence: "extensao:<id>"}`) | <!-- ref-externa: método da porta das extensões, não do daemon -->
+| `-32011` | o pedido é mais fraco que o pedido vivo no canal, do jogo ou de outra extensão (`data.vence`), ou o controle está no Modo Nativo (no canal que o jogo usa) ou no Steam Input (`data.modo`), ou o jogo manda a háptica própria àquele controle (`haptica.tocar` e `vibracao.set`, `data.motivo: "haptica_do_jogo"`); no `luz_do_mic.set`, apagar a luz com o microfone aberto (`data: {vence: "microfone", canal: "luz_do_mic"}`); no `acessivel.ligar`, o Modo Nativo ou o Steam Input (`data: {canal: "acessivel", modo}`) e a outra extensão com o modo valendo (`data: {canal: "acessivel", vence: "extensao:<id>"}`) |
 | `-32012` | quem é você: ficha desconhecida, processo estranho ou primeira palavra errada |
-| `-32013` | o serviço não conseguiu aplicar a escrita; no `acessivel.ligar`, o mouse e o teclado virtuais não abriram | <!-- ref-externa: método da porta das extensões, não do daemon -->
+| `-32013` | o serviço não conseguiu aplicar a escrita; no `acessivel.ligar`, o mouse e o teclado virtuais não abriram |
 | `-32014` | o teto de efeitos daquele controle está cheio, a conexão passou de 200 pedidos por segundo («pedidos demais»), a extensão já tem 4 conexões abertas ou o `aparelho.abrir` passou de 4 por segundo |
 | `-32015` | pelo rádio, sem vaga para o som daquele controle |
 
@@ -1861,4 +1889,4 @@ vale o pedido mais forte do canal (ver «O teto e o mais forte»).
 `mira.peso` é um método da porta, não do IPC: o espaço de nomes `mira.` é também o do `mira.set` do IPC, e os dois não se cruzam.
 
 ---
-Esta página é gerada de [`docs/protocol/porta-das-modificacoes.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/porta-das-modificacoes.md); corrija lá.
+Esta página nasce de [`docs/protocol/porta-das-modificacoes.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/porta-das-modificacoes.md).

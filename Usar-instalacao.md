@@ -1,9 +1,19 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/instalacao.md; não edite aqui -->
 # Instalação
 
-O caminho curto está no [`README.md`](Leia-me). Esta página traz o
-resto: os requisitos, as opções do instalador, o que ele muda no sistema e como
-desfazer.
+**Nesta página:**
+
+- [Requisitos](#requisitos)
+- [Do código-fonte](#do-código-fonte)
+- [O que o instalador muda no sistema](#o-que-o-instalador-muda-no-sistema)
+- [Atualizar](#atualizar)
+- [Pacotes](#pacotes)
+- [Reaplicar as regras udev](#reaplicar-as-regras-udev)
+- [Desinstalar](#desinstalar)
+- [Onde foi testado](#onde-foi-testado)
+
+Os requisitos, as opções do instalador, o que ele muda no sistema e como
+desfazer; o caminho curto está no [Hefesto - DualSense4Unix](Leia-me).
 
 ## Requisitos
 
@@ -22,7 +32,7 @@ desfazer.
 - No GNOME, uma extensão de indicadores para o ícone da bandeja
   (`ubuntu-appindicators@ubuntu.com` ou `appindicatorsupport@rgcjonas.gmail.com`).
 
-As versões conferidas de cada peça estão em [versoes-validadas.md](Usar-versoes-validadas).
+As versões conferidas de cada peça estão em [As versões em que isto funciona](Usar-versoes-validadas).
 
 ## Do código-fonte
 
@@ -157,7 +167,7 @@ Quatro ajustes entram por padrão:
   BlueZ 5.72 do Ubuntu 24.04 trava com vários
   controles e pode perder pareamentos. O instalador só instala o BlueZ corrigido
   se os pacotes já estiverem em `~/.cache/hefesto-dualsense4unix/bluez-backport/`;
-  a receita está em [receita-backport-bluez.md](Usar-receita-backport-bluez). Depois
+  a receita está em [O BlueZ corrigido](Usar-receita-backport-bluez). Depois
   da troca, pareie os controles de novo uma vez.
 - **O agente de pareamento** (`bt-agent`, do pacote `bluez-tools`) responde aos
   pedidos do BlueZ. Sem ele o pareamento pode ficar pela metade.
@@ -165,7 +175,8 @@ Quatro ajustes entram por padrão:
   15 minutos, e `hefesto-bt-health-watchdog.timer` reinicia o Bluetooth quando
   ele trava.
 - **A cópia dos pareamentos** em `/var/lib/hefesto-dualsense4unix/bt-bonds/`,
-  tirada pelo timer e a cada conexão. `scripts/bt_bonds_restore.sh` a devolve.
+  tirada pelo timer e a cada conexão. Na pasta do clone,
+  `scripts/bt_bonds_restore.sh` a devolve; os pacotes não o trazem.
 
 ## Atualizar
 
@@ -175,7 +186,7 @@ do projeto; a que ainda não tem a assinatura fica de fora, e a assinada mais
 velha vale), e só a aceita se cada commit novo vier assinado por uma chave da
 lista do projeto
 (`assets/assinaturas/quem-assina`; a troca de chave está em
-[troca-da-chave.md](Usar-troca-da-chave)). Com a **Atualização automática** ligada na
+[A troca da chave que assina](Usar-troca-da-chave)). Com a **Atualização automática** ligada na
 aba Sistema, a versão baixada entra ao fechar a janela, e o `install.sh` roda
 fora da janela quando a mudança pede. Desligada, que é o padrão, nada entra
 sozinho: a versão nova aparece na linha do Hefesto em **Atualizações** e espera o
@@ -232,14 +243,16 @@ gh attestation verify NOME-DO-ARQUIVO --repo Hefesto-Team/hefesto-dualsense4unix
   módulos de kernel quando o `dkms` e os cabeçalhos do kernel em uso estão no sistema; sem eles,
   o controle segue com os drivers de fábrica.
 - O Flatpak não grava no sistema: as regras udev e os módulos de kernel vêm do ajudante que
-  [flatpak.md](Usar-flatpak) descreve.
+  [O Hefesto pelo Flatpak](Usar-flatpak) descreve.
 - O AppImage não grava nada no sistema e não abre a janela.
 
 ### Construir o pacote
 
+Na pasta do clone:
+
 - **`.deb`**: `scripts/build_deb.sh`. O pacote leva o ambiente Python dele, com o
   `pydantic` 2 dentro: não há o que instalar antes.
-- **Flatpak**: `scripts/build_flatpak.sh`; ver [flatpak.md](Usar-flatpak), que traz o comando do sistema que libera o controle e o que o desfaz (`--remover`).
+- **Flatpak**: `scripts/build_flatpak.sh`; ver [O Hefesto pelo Flatpak](Usar-flatpak), que traz o comando do sistema que libera o controle e o que o desfaz (`--remover`).
 - **AppImage**: `scripts/build_appimage.sh`, o da release, só com a linha de comando. O instalador não oferece AppImage com janela; o formato portátil com janela é o Flatpak.
 - **Arch**: `packaging/arch/PKGBUILD`. **Fedora**: `packaging/fedora/hefesto-dualsense4unix.spec`.
   **Nix**: `packaging/nix/package.nix`, pelo `flake.nix` da raiz.
@@ -249,7 +262,7 @@ gh attestation verify NOME-DO-ARQUIVO --repo Hefesto-Team/hefesto-dualsense4unix
 Depois de trocar de kernel ou perder a permissão do controle:
 
 ```bash
-sudo bash scripts/install_udev.sh                                        # código-fonte
+sudo bash scripts/install_udev.sh                                        # na pasta do clone (./install.sh)
 sudo bash /usr/share/hefesto-dualsense4unix/scripts/install-host-udev.sh # .deb
 sudo bash "$(flatpak info --show-location io.github.hefesto_team.hefesto_dualsense4unix)/files/bin/install-host-udev.sh" # Flatpak, fora do sandbox
 ```
@@ -285,7 +298,7 @@ restaurá-las. `--purge-config` apaga a configuração (depois de uma cópia de
 segurança) e todas essas cópias, inclusive as de uninstalls anteriores.
 `--dry-run` mostra o que sairia, sem tirar nada.
 
-Para limpar instalações antigas de outros formatos:
+Para limpar instalações antigas de outros formatos, na pasta do clone (instalação pelo `./install.sh`):
 
 ```bash
 bash scripts/purge.sh --dry-run
@@ -305,4 +318,4 @@ bash scripts/purge.sh --yes
 | Fedora, Debian 13 | qualquer | não testado; relatos são bem-vindos |
 
 ---
-Esta página é gerada de [`docs/usage/instalacao.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/instalacao.md); corrija lá.
+Esta página nasce de [`docs/usage/instalacao.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/instalacao.md).

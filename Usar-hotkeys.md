@@ -1,6 +1,16 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/hotkeys.md; não edite aqui -->
 # Atalhos no controle
 
+**Nesta página:**
+
+- [Os gestos](#os-gestos)
+- [A cor que confirma](#a-cor-que-confirma)
+- [O botão PS sozinho](#o-botão-ps-sozinho)
+- [O atalho de uma extensão](#o-atalho-de-uma-extensão)
+- [O PS + Options](#o-ps--options)
+- [O teclado na tela](#o-teclado-na-tela)
+- [As variáveis de ambiente](#as-variáveis-de-ambiente)
+
 O Hefesto reconhece combinações com o botão PS. As combinações valem com o jogo aberto e
 sem largar o controle.
 
@@ -136,7 +146,7 @@ No modo Navegação, o L3 abre e o R3 fecha o teclado na tela do sistema: `wvkbd
 numa sessão Wayland, `onboard` no X11. O instalador instala o certo; sem nenhum
 dos dois, o L3 avisa na tela. É o único jeito de digitar texto pelo controle.
 Quando o L3 não abre nada, veja «O L3 não abre o teclado na tela» em
-[troubleshooting.md](Usar-troubleshooting).
+[Solução de problemas](Usar-troubleshooting).
 
 ## As variáveis de ambiente
 
@@ -158,4 +168,4 @@ systemctl --user restart hefesto-dualsense4unix.service
 ```
 
 ---
-Esta página é gerada de [`docs/usage/hotkeys.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/hotkeys.md); corrija lá.
+Esta página nasce de [`docs/usage/hotkeys.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/hotkeys.md).

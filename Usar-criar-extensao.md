@@ -1,6 +1,19 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/criar-extensao.md; não edite aqui -->
 # Sua primeira extensão
 
+**Nesta página:**
+
+- [1. Criar](#1-criar)
+- [2. Conferir](#2-conferir)
+- [3. Instalar e ligar](#3-instalar-e-ligar)
+- [O que o kit entrega](#o-que-o-kit-entrega)
+- [O que a extensão pode e o que não pode](#o-que-a-extensão-pode-e-o-que-não-pode)
+- [A porta numa tela](#a-porta-numa-tela)
+- [Uma extensão de lançador](#uma-extensão-de-lançador)
+- [Uma extensão de feature](#uma-extensão-de-feature)
+- [Os outros comandos](#os-outros-comandos)
+- [E o plugin de antes?](#e-o-plugin-de-antes)
+
 Uma extensão é uma pasta com um `hefesto-mod.json` na raiz e um processo que fala com o Hefesto pela
 porta das modificações ([o contrato](Protocolo-porta-das-modificacoes)). O Hefesto a abre fora do serviço, numa caixa, só
 com as permissões que quem usa aceitou. Três comandos levam da pasta vazia à extensão no cartão.
@@ -14,9 +27,9 @@ A pasta `hefesto-mod-minha-luz` nasce com:
 | arquivo | o que é |
 | --- | --- |
 | `hefesto-mod.json` | o manifesto: id, nome, versão, a faixa da porta (`>=2,<3`), a licença e as permissões |
-| `servidor.py` | o exemplo: ao abrir, pisca a luz de cada controle ligado, um por um (cabo e rádio, de P1 a P4) | <!-- ref-externa: arquivo da extensão nova, não deste repositório -->
+| `servidor.py` | o exemplo: ao abrir, pisca a luz de cada controle ligado, um por um (cabo e rádio, de P1 a P4) |
 | `hefesto_mod.py` | o kit, um arquivo só, só com a biblioteca padrão: copie, nunca edite |
-| `testes/test_servidor.py` | a prova do exemplo com a porta de mentira, sem o Hefesto | <!-- ref-externa: arquivo da extensão nova, não deste repositório -->
+| `testes/test_servidor.py` | a prova do exemplo com a porta de mentira, sem o Hefesto |
 | `LICENSE`, `pytest.ini`, `.gitignore`, `README.md`, `.github/workflows/ci.yml` | o molde de um repositório |
 
 ## 2. Conferir
@@ -148,4 +161,4 @@ avisa no diário quantos não carregam mais. O caminho é a extensão: a luz do 
 que saiu vem no `perfil_de_antes` do `perfil.trocou`.
 
 ---
-Esta página é gerada de [`docs/usage/criar-extensao.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/criar-extensao.md); corrija lá.
+Esta página nasce de [`docs/usage/criar-extensao.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/criar-extensao.md).

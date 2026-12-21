@@ -65,4 +65,4 @@ perto de 60 Hz), `hefesto_battery_pct` (uma linha por jogador), `hefesto_control
 `rate(hefesto_ipc_requests_total[5m])` por método.
 
 ---
-Esta página é gerada de [`docs/usage/metrics.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/metrics.md); corrija lá.
+Esta página nasce de [`docs/usage/metrics.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/metrics.md).

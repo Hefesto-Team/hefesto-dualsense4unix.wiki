@@ -1,10 +1,19 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/emuladores-pelo-dsu.md; não edite aqui -->
 # Toque e movimento nos emuladores, pelo servidor DSU
 
+**Nesta página:**
+
+- [No Hefesto](#no-hefesto)
+- [No Azahar, à mão (o caminho canônico)](#no-azahar-à-mão-o-caminho-canônico)
+- [No Dolphin](#no-dolphin)
+- [No Cemu](#no-cemu)
+- [Como conferir sem o emulador](#como-conferir-sem-o-emulador)
+- [O que este servidor não faz](#o-que-este-servidor-não-faz)
+
 O Hefesto fala o protocolo DSU (cemuhook) em `127.0.0.1:26760`. É por ele que o
 Azahar recebe o touchpad do DualSense como a tela de baixo do 3DS e o giro sem
 depender do SDL; o Dolphin e o Cemu leem o mesmo servidor. O protocolo está em
-[docs/protocol/o-protocolo-dsu.md](Protocolo-o-protocolo-dsu).
+[O protocolo DSU (cemuhook) que o servidor do Hefesto fala](Protocolo-o-protocolo-dsu).
 
 ## No Hefesto
 
@@ -19,8 +28,8 @@ desligar, ponha no `~/.config/hefesto-dualsense4unix/maquina.json`:
 e reinicie o serviço: `systemctl --user restart hefesto-dualsense4unix.service`.
 A porta também se troca ali (`"porta": 26760`). Se outro programa já ocupa a
 porta (um evdevhook2, um DS4Windows sob Wine), o Hefesto sobe sem o servidor, e
-o diário do serviço diz que a porta já tem dono. Quem é o dono, o ensaio diz:
-`python3 scripts/ensaios/o_dsu_chega_ao_emulador.py --slot 0` (ou
+o diário do serviço diz que a porta já tem dono. Quem é o dono, o ensaio diz, na
+pasta do clone: `python3 scripts/ensaios/o_dsu_chega_ao_emulador.py --slot 0` (ou
 `ss -ulpn 'sport = :26760'`).
 
 **Enquanto um emulador escuta, o dedo no touchpad não move o cursor do PC**:
@@ -88,6 +97,8 @@ tempo que recua, e o Hefesto garante o carimbo crescente por slot.
 
 ## Como conferir sem o emulador
 
+Na pasta do clone (instalação pelo `./install.sh`):
+
 ```bash
 python3 scripts/ensaios/o_dsu_chega_ao_emulador.py --slot 0 --segundos 10
 ```
@@ -102,4 +113,4 @@ Vibração (os tipos de motor do protocolo), bateria, controles externos
 (8BitDo, Pro Controller), `0.0.0.0` e IPv6, e a tela do servidor na interface.
 
 ---
-Esta página é gerada de [`docs/usage/emuladores-pelo-dsu.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/emuladores-pelo-dsu.md); corrija lá.
+Esta página nasce de [`docs/usage/emuladores-pelo-dsu.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/emuladores-pelo-dsu.md).

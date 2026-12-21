@@ -1,6 +1,20 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/receita-backport-bluez.md; não edite aqui -->
 # O BlueZ corrigido
 
+**Nesta página:**
+
+- [Em uma linha](#em-uma-linha)
+- [De onde vem cada peça](#de-onde-vem-cada-peça)
+- [As duas correções da casa](#as-duas-correções-da-casa)
+- [As correções do upstream](#as-correções-do-upstream)
+- [As correções do master depois do 5.88 (revisão 7)](#as-correções-do-master-depois-do-588-revisão-7)
+- [Uma revisão nova](#uma-revisão-nova)
+- [As revisões](#as-revisões)
+- [O que o script faz](#o-que-o-script-faz)
+- [Dependências de build](#dependências-de-build)
+- [A prova sem rádio](#a-prova-sem-rádio)
+- [Instalar](#instalar)
+
 O BlueZ do Ubuntu 24.04 e do Pop!_OS 24.04 é o 5.72, que trava com vários
 controles pelo Bluetooth. O Hefesto oferece um BlueZ 5.88 com duas correções
 próprias, as correções de segurança que a distro publica e as do master do BlueZ
@@ -9,6 +23,9 @@ que vieram depois do 5.88. O instalador e o
 tem.
 
 ## Em uma linha
+
+Na pasta do clone (instalação pelo `./install.sh`; quem instalou por pacote clona antes, com
+`git clone https://github.com/Hefesto-Team/hefesto-dualsense4unix.git`):
 
 ```bash
 scripts/construir_bluez_backport.sh
@@ -252,6 +269,8 @@ bloqueante, cheio até o kernel devolver EAGAIN, o mesmo erro do Bluetooth:
 | `SET_REPORT` / `GET_REPORT` com o buffer cheio | desconectado | fica; o kernel recebe EIO |
 | EPIPE, ENOTCONN, sem canal | desconectado | desconectado |
 
+Na pasta do clone:
+
 ```bash
 scripts/construir_bluez_backport.sh --mordida tests/fixtures/bluez-5.87/device.c
 ```
@@ -302,4 +321,4 @@ O estudo que levou a este BlueZ está em
 docs/history.
 
 ---
-Esta página é gerada de [`docs/usage/receita-backport-bluez.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/receita-backport-bluez.md); corrija lá.
+Esta página nasce de [`docs/usage/receita-backport-bluez.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/receita-backport-bluez.md).

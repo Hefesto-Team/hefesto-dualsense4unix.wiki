@@ -1,12 +1,24 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/perfis.md; não edite aqui -->
 # Escrever um perfil à mão
 
+**Nesta página:**
+
+- [Um exemplo](#um-exemplo)
+- [Quando o perfil entra](#quando-o-perfil-entra)
+- [Os modos de gatilho](#os-modos-de-gatilho)
+- [O microfone e o alto-falante](#o-microfone-e-o-alto-falante)
+- [O mouse do controle](#o-mouse-do-controle)
+- [Por controle](#por-controle)
+- [A acessibilidade do controle](#a-acessibilidade-do-controle)
+- [O que o Hefesto aprende](#o-que-o-hefesto-aprende)
+- [Pela linha de comando](#pela-linha-de-comando)
+
 A aba Perfis cria e edita perfis sem digitar nada. Esta página é para quem quer
 escrever ou revisar o arquivo.
 
 Os perfis ficam em `~/.config/hefesto-dualsense4unix/profiles/<nome>.json`.
 Cada gravação guarda a versão anterior, e o `profile restore <nome>` da linha
-de comando a traz de volta ([cli.md](Usar-cli)).
+de comando a traz de volta ([A linha de comando](Usar-cli)).
 
 ## Um exemplo
 
@@ -34,13 +46,13 @@ perfil não mexe naquilo quando entra.
 | `triggers` | os gatilhos ([Os modos de gatilho](#os-modos-de-gatilho)) |
 | `leds` | a barra de luz (`lightbar`, `lightbar_brightness` de 0.0 a 1.0) e a cor automática por número (`auto_player_colors`, ligada por padrão) |
 | `rumble` | a vibração: `passthrough`, e a força em `policy` (`economia`, `balanceado`, `max`, `auto`, `custom`) com `custom_mult` |
-| `button_actions`, `key_bindings` | o que cada botão faz fora do jogo ([hotkeys.md](Usar-hotkeys)) |
+| `button_actions`, `key_bindings` | o que cada botão faz fora do jogo ([Atalhos no controle](Usar-hotkeys)) |
 | `remapeamento` | trocar um botão por outro no jogo, nos quatro controles (`{"cross": "circle"}`) |
 | `movimento` | a mira pelo giroscópio |
 | `mouse`, `teclado_emulado`, `suppress_desktop_emulation` | o mouse e o teclado do controle |
 | `ativacao`, `analogicos`, `cursor` | a acessibilidade: como o botão ativa, a zona morta e a curva dos analógicos, e o cursor ([A acessibilidade do controle](#a-acessibilidade-do-controle)) |
 | `mic`, `speaker` | o microfone e o alto-falante |
-| `mode` | o modo que o perfil pede ([modos.md](Usar-modos)) |
+| `mode` | o modo que o perfil pede ([Como o controle chega ao jogo](Usar-modos)) |
 | `estilo` | o Estilo de jogo (`fps`, `corrida`, `acao`, `terror`, `retro` e outros). Num perfil com estilo, a lista de efeito que ninguém escolheu vale «Do estilo»; sem estilo, vale «—» |
 | `controllers` | ajustes de um controle só ([Por controle](#por-controle)) |
 | `ponte` | o que o Hefesto aprendeu sobre o jogo ([O que o Hefesto aprende](#o-que-o-hefesto-aprende)) |
@@ -70,7 +82,7 @@ num jogo.
 `steam_app_<número do jogo>`. Não ponha `process_name` junto: pelo Proton, o
 executável é o do Wine, nunca o `.exe` do jogo, e o perfil deixa de casar. Se
 um perfil de jogo não entra, este é o primeiro suspeito
-([troubleshooting.md](Usar-troubleshooting)).
+([Solução de problemas](Usar-troubleshooting)).
 
 Para descobrir os valores de uma janela, com a janela em foco:
 
@@ -103,7 +115,7 @@ carrega: `Off`, `Rigid`, `SimpleRigid`, `Pulse`, `PulseA`, `PulseB`,
 | `Vibration` | posição, amplitude, frequência | `[3, 4, 40]` |
 
 Valor fora da faixa impede o perfil de carregar. A tabela completa está em
-[trigger-modes.md](Protocolo-trigger-modes). Os nomes do DSX (`Medium`,
+[Os modos de gatilho: o nome no código e o valor no fio](Protocolo-trigger-modes). Os nomes do DSX (`Medium`,
 `Soft`, `Hard`, `GameCube` e parecidos) não são modos do Hefesto.
 
 ## O microfone e o alto-falante
@@ -227,4 +239,4 @@ O perfil criado pela linha de comando nasce com os gatilhos no «—», sem
 resistência do Hefesto; edite o arquivo para o resto.
 
 ---
-Esta página é gerada de [`docs/usage/perfis.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/perfis.md); corrija lá.
+Esta página nasce de [`docs/usage/perfis.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/perfis.md).

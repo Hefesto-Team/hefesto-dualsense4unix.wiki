@@ -3,6 +3,20 @@
 
 Cada recurso de cada controle, no cabo e no rádio, lado a lado.
 
+## Como ler
+
+Cabo é o USB; Rádio é o Bluetooth. Em cada um:
+
+- **sim**: o Hefesto faz o recurso funcionar nesse caminho, e isso foi medido.
+- **parcial**: funciona em parte nesse caminho, ou só em parte dos casos.
+- **não**: o Hefesto ainda não o aciona nesse caminho, ou ninguém o mediu de novo; não quer dizer que seja impossível.
+- **desconhecido**: ninguém mediu ainda.
+- **pelo modo DualSense**, ao lado do recurso: ele chega ao jogo só quando o jogo enxerga um DualSense, o modo escolhido na aba Jogar.
+
+O nome em `código` é a chave do recurso, a mesma que o código e os testes usam. A Prova é o teste que garante a linha; «a provar», a linha que ainda espera a prova no aparelho.
+
+## As famílias
+
 | Família | Recursos |
 | --- | ---: |
 | [Gatilhos](Mapa-gatilhos) | 7 |
@@ -18,4 +32,4 @@ Cada recurso de cada controle, no cabo e no rádio, lado a lado.
 | [Vários controles](Mapa-varios-controles) | 9 |
 
 ---
-Esta página é gerada de [`docs/data/mapa-controles.csv`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/data/mapa-controles.csv); corrija lá.
+Esta página nasce de [`docs/data/mapa-controles.csv`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/data/mapa-controles.csv).

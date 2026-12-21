@@ -1,6 +1,19 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/abas.md; não edite aqui -->
 # As nove abas
 
+**Nesta página:**
+
+- [O que vale em todas](#o-que-vale-em-todas)
+- [1. Jogar](#1-jogar)
+- [2. Gatilhos](#2-gatilhos)
+- [3. Iluminação](#3-iluminação)
+- [4. Vibração](#4-vibração)
+- [5. Navegação](#5-navegação)
+- [6. Conexões](#6-conexões)
+- [7. Sistema](#7-sistema)
+- [8. Perfis](#8-perfis)
+- [9. Experimental](#9-experimental)
+
 A janela do Hefesto tem nove abas, nesta ordem: **Jogar · Gatilhos ·
 Iluminação · Vibração · Navegação · Conexões · Sistema · Perfis · Experimental**.
 
@@ -42,7 +55,7 @@ aparelho, e a traz de volta em outra porta ou pelo Bluetooth.
   Nintendo Pro · Nativo · Steam Input · Navegação**. O modo vale para todos os
   controles. O Hefesto tenta na ordem da lista e para no primeiro que der certo;
   o PS + R3 passa ao modo à direita na barra. O **Modo Freestyle** faz o perfil ativo valer em
-  qualquer jogo ([modos.md](Usar-modos)).
+  qualquer jogo ([Como o controle chega ao jogo](Usar-modos)).
 
 **Dispositivos conectados**: cada controle ligado tem uma aba na cor do
 plástico, presa ao topo do cartão, e um clique na aba troca o cartão; o lugar
@@ -151,9 +164,9 @@ desligado.
 - **Perfil jogo - navegação**: os botões de **Point and click**, **Visual
   novel**, **Mouse** ou **Mouse e teclado**.
 - **Função do teclado** (**Só dentro do jogo**, **Só fora do jogo**, **Sempre**
-  ou **Desativado**) e as velocidades do cursor e da rolagem. <!-- ia-artifact:manter -->
+  ou **Desativado**) e as velocidades do cursor e da rolagem.
 - **Gestos do PS**: segure o PS e outro botão; vale em qualquer um dos quatro
-  controles, e **+ Gesto** acrescenta um ([hotkeys.md](Usar-hotkeys)). PS + R3 e
+  controles, e **+ Gesto** acrescenta um ([Atalhos no controle](Usar-hotkeys)). PS + R3 e
   PS + Options são as duas saídas quando o jogo não responde.
 - **Trocar os botões**: o Cruz pode virar Quadrado no jogo, por exemplo.
 - **Acessibilidade**, para pouca força, pouco alcance ou uma mão só: uma mão
@@ -164,7 +177,7 @@ desligado.
   controle do «Para»), **Cancelar** o larga e **Voltar ao padrão** o enche com o
   de fábrica. Os ajustes moram nas seções `ativacao`, `analogicos` e `cursor` do
   perfil, e a sequência gravada num botão (a macro, `ativacao.sequencia`) está
-  em [perfis.md](Usar-perfis#a-acessibilidade-do-controle).
+  em [Escrever um perfil à mão](Usar-perfis#a-acessibilidade-do-controle).
 - **Voltar ao padrão** devolve os botões, as velocidades e os gestos, depois de
   confirmar.
 
@@ -191,8 +204,8 @@ rádio está em uso. **Procurar** procura aparelhos no adaptador aberto,
 **Conectar** pareia um aparelho novo (segure PS + Create no controle) e
 **Equilibrar** move um controle por vez entre os adaptadores. «Não conectou»
 oferece conectar de novo, e o ⋮ de cada aparelho tem as opções dele, como
-esquecer o pareamento ([bluetooth.md](Usar-bluetooth),
-[bluetooth-varios-adaptadores.md](Usar-bluetooth-varios-adaptadores)). Um
+esquecer o pareamento ([Bluetooth](Usar-bluetooth),
+[Vários controles por Bluetooth](Usar-bluetooth-varios-adaptadores)). Um
 teclado ou um pedal USB vira botões de um controle em **Pedal e botões USB**:
 de um DualSense, de um Pro Controller ou de um 8BitDo.
 
@@ -240,15 +253,16 @@ Um perfil guarda o que você ajustou nas outras abas e o traz quando o jogo abre
   desinstalado sai da lista (o arquivo fica, e volta quando o jogo volta), e um
   jogo baixado de novo depois de o perfil ser apagado ganha um perfil novo.
 - **Editar**: **Nome do jogo** (um jogo desta máquina; o perfil leva o nome
-  dele), **Aplicar em** (**Jogos**, **Programas** ou **Eventos**, com o
-  **Quando**: um momento do jogo, do sistema ou o seu comando) e **Estilo de
+  dele), **Aplicar em** (**Jogos**, quando o jogo abre; **Navegação**, fora do
+  jogo, no computador; **Programas**, com o programa na frente; ou **Eventos**,
+  com o **Quando**: um momento do jogo, do sistema ou o seu comando) e **Estilo de
   jogo** (FPS, Corrida, Terror, Retrô/Emulador e outros), que decide o
   automático: gatilho, vibração e luz. Em **Qual vale primeiro**, o perfil de
   cima vale quando dois servem.
 - **Controle · Status**: o ícone aceso é o que está ligado agora naquele
   controle, e o ponto embaixo dele diz o que o perfil guarda só para aquele
   controle. Para escrever um perfil à mão, ver
-  [perfis.md](Usar-perfis).
+  [Escrever um perfil à mão](Usar-perfis).
 
 ## 9. Experimental
 
@@ -288,4 +302,4 @@ nos quatro controles, no cabo e pelo Bluetooth.
   o lugar dele.
 
 ---
-Esta página é gerada de [`docs/usage/abas.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/abas.md); corrija lá.
+Esta página nasce de [`docs/usage/abas.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/abas.md).

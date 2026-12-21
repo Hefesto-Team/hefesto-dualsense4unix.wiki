@@ -41,9 +41,9 @@ No diário do serviço, `window_backend_selected backend=xlib` confirma o X11, e
 O `./install.sh` padrão serve para o COSMIC. Duas opções que podem interessar:
 
 - `--enable-hotplug-gui` abre a janela do Hefesto no início da sessão (ver
-  [hotplug.md](Usar-hotplug));
+  [Abrir a janela no início da sessão](Usar-hotplug));
 - `--keep-steam-input` mantém o Steam Input ligado (ver
-  [jogos-e-mascaras.md](Usar-jogos-e-mascaras)).
+  [Que modo usar em cada jogo](Usar-jogos-e-mascaras)).
 
 ---
-Esta página é gerada de [`docs/usage/cosmic.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/cosmic.md); corrija lá.
+Esta página nasce de [`docs/usage/cosmic.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/cosmic.md).

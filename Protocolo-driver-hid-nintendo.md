@@ -1,9 +1,25 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/protocol/driver-hid-nintendo.md; não edite aqui -->
 # O driver `hid-nintendo` por dentro — o C que governa o Pro e o clone 8BitDo
 
-- **Levantado em:** 11/08/2026, lendo o **fonte do módulo que roda nesta
-  máquina** e medindo os dois controles `057E:2009` que estavam ligados na hora
-  (um por cabo, um por rádio)
+**Nesta página:**
+
+- [0. Como ler](#0-como-ler)
+- [1. Qual driver é a verdade da máquina de teste](#1-qual-driver-é-a-verdade-da-máquina-de-teste)
+- [2. O envelope de output](#2-o-envelope-de-output)
+- [3. Os player LEDs](#3-os-player-leds)
+- [4. A quinta lâmpada — confirmada, e a lâmpada não é um quinto jogador](#4-a-quinta-lâmpada--confirmada-e-a-lâmpada-não-é-um-quinto-jogador)
+- [5. A IMU](#5-a-imu)
+- [6. O 8BitDo SN30 Pro em modo Switch](#6-o-8bitdo-sn30-pro-em-modo-switch)
+- [7. Cabo contra Bluetooth](#7-cabo-contra-bluetooth)
+- [8. O que NÃO foi verificado](#8-o-que-não-foi-verificado)
+- [9. Notas de instrumento](#9-notas-de-instrumento)
+- [10. Fontes](#10-fontes)
+
+O que o código C do `hid-nintendo` faz com o Pro Controller e com o 8BitDo no modo Switch: o envelope,
+as luzes, a IMU e o que muda do cabo ao rádio.
+
+- **Levantado em:** 11/08/2026, lendo o **fonte do módulo instalado na máquina
+  de teste** e medindo dois controles `057E:2009` (um por cabo, um por rádio)
 - **Por que existe:** a página canônica dos externos descreve o **comportamento
   observável**. Esta descreve o **código que produz esse comportamento** — struct,
   offset, bitmask e `arquivo.c:linha` — para que a próxima pergunta de protocolo
@@ -22,7 +38,7 @@
 
 | marca | o que significa |
 |---|---|
-| **[DRIVER-AQUI]** | lido no fonte do módulo instalado nesta máquina. Verdade local, verificável agora |
+| **[DRIVER-AQUI]** | lido no fonte do módulo instalado na máquina de teste. Verdade local, verificável agora |
 | **[MAINLINE]** | trecho que os patches do projeto **não** tocam, logo é o `hid-nintendo` de origem |
 | **[COMUNIDADE]** | engenharia reversa pública (dekuNukem e derivados). O driver a cita como fonte, e a engenharia reversa **já foi refutada neste projeto em pelo menos um número** |
 | **[MEDIDO 11/08]** | medido no hardware do projeto hoje, com o método descrito na seção 9 |
@@ -48,7 +64,7 @@ u8 output_id; /* must be 0x01 for subcommand, 0x10 for rumble only */
 
 ---
 
-## 1. Qual driver é a verdade desta máquina
+## 1. Qual driver é a verdade da máquina de teste
 
 **Não é o `hid-nintendo` do kernel.** O módulo carregado é um fork do projeto,
 por DKMS, e o kernel o marca `(OE)`:
@@ -67,7 +83,7 @@ igual ao `SHA256_PATCHED_C` declarado em `assets/dkms/hid-nintendo/patch/BASELIN
 8fa3ae00eed5c2a769acc5f8fe5a716e0c02e40c05c2e675db315e83d9151dae
 ```
 
-**Consequência prática, e é o motivo de eu ter conferido:** toda citação
+**Consequência prática:** toda citação
 `hid-nintendo.c:linha` desta página vale igual para quem abrir o arquivo no
 repositório e para quem abrir o arquivo instalado. **[MEDIDO 11/08]**, grau
 **ALTA**.
@@ -292,12 +308,12 @@ verificáveis em segundos:
 foi escrito por último (ou o padrão que o probe inventou), **nunca o que a
 lâmpada está fazendo**. **[DRIVER-AQUI]**/**[MAINLINE]**, grau **ALTA**.
 
-### 3.4 E aqui o mesmo defeito do DualSense é pior: nesta máquina ele é opção ligada
+### 3.4 E aqui o mesmo defeito do DualSense é pior: na máquina de teste ele é opção ligada
 
 A pergunta que originou esta seção foi: *medimos hoje que num DualSense o nó
 sysfs afirma um valor enquanto o aparelho mostra outro; vale o mesmo aqui?*
 
-**Vale, e nesta máquina há um caminho a mais para divergir, ligado de
+**Vale, e na máquina de teste há um caminho a mais para divergir, ligado de
 propósito.** A ordem em `joycon_leds_create` é:
 
 1. `led->brightness` recebe o padrão da tabela — `hid-nintendo.c:2546`,
@@ -601,10 +617,10 @@ Com `usb_probe_degrade=Y` (ligado agora), um controle que não responde
 Bluetooth uma falha significa link degradado, e fingir que o controle respondeu
 seria mentira — lá a cura é `bt_probe_retries`.
 
-**Ressalva de leitura, e a ressalva é o gancho da seção 6.4:** eu **não** consigo
+**Ressalva de leitura, e a ressalva é o gancho da seção 6.4:** **não** se sabe
 dizer, do estado atual, se a identidade do 8BitDo veio real ou sintetizada. A
 linha que diferencia (`falling back to a synthesized identity`) sai no `dmesg`
-do probe, e o probe dele é anterior ao buffer que consegui ler. Grau **SEM
+do probe, e o probe dele é anterior ao buffer legível. Grau **SEM
 PROVA** para qual dos dois caminhos foi tomado hoje.
 
 ### 6.4 A dívida: a marca existe, é conferida, e ninguém no produto a lê
@@ -745,9 +761,9 @@ página contradiz.
 
 ---
 
-## 8. O que eu NÃO consegui verificar
+## 8. O que NÃO foi verificado
 
-Honestidade primeiro, porque cada linha aqui é trabalho de outra sessão.
+Cada linha aqui é uma medição que falta.
 
 1. **Se o 8BitDo teve identidade real ou sintetizada hoje.** A linha decisiva
    do `dmesg` é anterior ao buffer legível. Custa um replug com `dmesg -w`.
@@ -759,19 +775,18 @@ Honestidade primeiro, porque cada linha aqui é trabalho de outra sessão.
    OUI funciona (seção 6.4, item 2). Continua a P-2 da canônica.
 5. **Se o anel de Home do 8BitDo acende.** O nó existe; a lâmpada é pergunta de
    olho. P-4 da canônica.
-6. **Se `0x31` (`GET_PLAYER_LIGHTS`) responde de verdade.** Sei que o driver
-   nunca pergunta. **Não** testei perguntar por `hidraw` — e não testei de
-   propósito: disputar o `hidraw` com o driver vivo é a terceira das armadilhas
-   listadas nas instruções da raiz do repositório, e o instrumento mentiria
-   "aplicado" sem ter aplicado.
+6. **Se `0x31` (`GET_PLAYER_LIGHTS`) responde de verdade.** O driver nunca
+   pergunta. Perguntar por `hidraw` **não** foi testado, de propósito: disputar
+   o `hidraw` com o driver vivo faz o instrumento mentir "aplicado" sem ter
+   aplicado.
 7. **Comparar descritores no mesmo barramento.** Ver a ressalva na seção 6.2.
 
 ---
 
 ## 9. Notas de instrumento
 
-**O método da seção 5.4 foi validado antes de eu acreditar no método.** Registro o
-caminho porque a primeira tentativa estava errada e teria produzido um número
+**O método da seção 5.4 foi validado antes de ser usado.** O caminho fica
+registrado porque a primeira tentativa estava errada e teria produzido um número
 convincente e falso.
 
 - **O que não funcionou:** contar **bytes** de `/dev/input/eventN`. Dá 1098
@@ -797,7 +812,7 @@ disponível sem `hidraw`.
 
 ## 10. Fontes
 
-**Fonte primária — o driver desta máquina.** `hid-nintendo.c`, 3303 linhas,
+**Fonte primária — o driver da máquina de teste.** `hid-nintendo.c`, 3303 linhas,
 instalado em `/usr/src/hefesto-hid-nintendo-1.0.0/` e versionado em
 `assets/dkms/hid-nintendo/`, `sha256` conferido igual nos dois e igual ao
 declarado em `assets/dkms/hid-nintendo/patch/BASELINE`. Todas as citações
@@ -807,7 +822,7 @@ declarado em `assets/dkms/hid-nintendo/patch/BASELINE`. Todas as citações
 **localmente**, conferindo quais linhas os quatro patches em
 `assets/dkms/hid-nintendo/patch/` tocam. É por isso que as marcas
 **[MAINLINE]** desta página são afirmações sobre **o que os patches não
-mudaram**, e não sobre um arquivo que eu tenha lido de outro lugar. Grau
+mudaram**, e não sobre um arquivo lido de outro lugar. Grau
 **ALTA** para a separação; quem quiser o texto vanilla reverte os patches na
 ordem inversa, como o `BASELINE` ensina.
 
@@ -829,4 +844,4 @@ taxa de 8 ms por Bluetooth) **está refutada neste projeto**.
   com o limite honesto dos dois clones idênticos.
 
 ---
-Esta página é gerada de [`docs/protocol/driver-hid-nintendo.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/driver-hid-nintendo.md); corrija lá.
+Esta página nasce de [`docs/protocol/driver-hid-nintendo.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/driver-hid-nintendo.md).

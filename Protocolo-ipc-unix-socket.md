@@ -1,6 +1,15 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/protocol/ipc-unix-socket.md; não edite aqui -->
 # Protocolo IPC — Unix Socket JSON-RPC 2.0
 
+**Nesta página:**
+
+- [Endpoint](#endpoint)
+- [Formato de fio](#formato-de-fio)
+- [Todos os métodos](#todos-os-métodos)
+- [Métodos v1 — os parâmetros e o retorno](#métodos-v1--os-parâmetros-e-o-retorno)
+- [Perfil com seção `mouse`](#perfil-com-seção-mouse)
+- [Erros](#erros)
+
 ## Endpoint
 
 `$XDG_RUNTIME_DIR/hefesto-dualsense4unix/hefesto-dualsense4unix.sock` (Unix
@@ -164,13 +173,13 @@ pedido: a luz e a vibração que o usuário ajustou em outra aba ficam como est�
 `{}` → `{status, categoria: "led", escopo}`. **Não escreve byte nenhum no
 controle, não aceita `uniq` e não solta nada**: desde 14/09 ele é uma linha no
 diário (`led_auto_release`) e a resposta: a trava manual por categoria saiu
-inteira (D-1409-A-TRAVA-MANUAL-SAI-O-PERFIL-APLICA-TUDO). O `led.set` e o
+inteira. O `led.set` e o
 `led.player_set` entram na camada `usuaria` de cada controle que alcançam, e quem
 a solta é a ativação de um perfil pela mão (`origin` `manual`). Nenhum
 código do produto o chama; o método fica no contrato para quem ainda o usa, e
 `escopo` diz na resposta que nada aqui é por controle. O que está guardado por
 controle se lê em `controllers[].camada_da_usuaria` do `daemon.state_full`: a
-lista dos campos (`led`, `player_leds`, `trigger_left`…) que a usuária fixou e
+lista dos campos (`led`, `player_leds`, `trigger_left`…) que quem usa fixou e
 ainda valem, vazia quando o controle não tem ajuste próprio.
 
 ### `aplicado_em` e `guardado_em` — o que a resposta AFIRMA
@@ -211,8 +220,8 @@ um evento que pode nunca vir.
 ### `led.player_brightness_set` — o brilho das luzes de número
 
 `{brilho: "fraco" | "medio" | "forte", uniq?}` → `{status, brilho,
-aplicado_em, guardado_em}`. Decisão de 24/09/2026
-(`D-2409-AS-LUZES-DE-NUMERO-TEM-TRES-BRILHOS`): Fraco, Médio e Forte na linha
+aplicado_em, guardado_em}`. Decisão de 24/09/2026:
+Fraco, Médio e Forte na linha
 LEDs, nascendo no Fraco. A palavra é a do perfil
 (`leds.player_led_brightness`); a tradução para o degrau do firmware
 (`common[42]`: 0 forte, 1 médio, 2 fraco) é de
@@ -301,7 +310,7 @@ perfil.
 passa pelo separador da caixa, com o grave do golpe guardado, antes do filtro do corpo, e a música sai da
 vibração só naquele controle). Vale para todo caminho do Som no corpo (a escolha da aba, o corpo discreto do
 estilo e o `corpo.ligar` das extensões), em todo modo e transporte. Sem a chave, o corpo recebe byte a byte o
-mesmo de antes. A resposta traz o valor que vale. <!-- ref-externa: método da porta das extensões, não do daemon -->
+mesmo de antes. A resposta traz o valor que vale.
 
 **O ganho da háptica por áudio vai no mesmo pedido** (29/09/2026): `haptica_pct`, de 0 a 100, com o mesmo contrato (omitido não mexe; o
 padrão, 75, apaga a chave). Desde 27/10/2026 a faixa é a dos motores e o 100 é o fator 2,0, o que o
@@ -339,7 +348,7 @@ efeito de disciplina isso está certo; para efeito de PREÇO, não:
 | LED do botão de mudo     | `common[8]` | `flag1 0x01`      | `mic.led.set` |
 | mudo do microfone        | `common[9]` | `flag1 0x02`      | `mic.set`     |
 
-Fontes: `core/ds_output_report.py:57-57`, a aplicação por byte em
+Fontes: as constantes `COMMON_*` e `VALID_FLAG*` de `core/ds_output_report.py`, a aplicação por byte em
 `core/backend_pydualsense.py` (`_build_common`) e o mudo do microfone em ramo
 separado, logo abaixo desse bloco.
 
@@ -431,7 +440,7 @@ razão, nada no produto manda `speaker.set` **vazio**: a chamada sem `volume`
 toma a posse e manda ZERO.
 
 `speaker.set` não arma trava nenhuma: a trava manual por categoria saiu inteira
-em 14/09 (D-1409-A-TRAVA-MANUAL-SAI-O-PERFIL-APLICA-TUDO), e o perfil ativado
+em 14/09, e o perfil ativado
 aplica o volume que guarda.
 
 Fora da janela, a linha de comando cobre o mesmo caminho:
@@ -480,7 +489,7 @@ neste projeto — "este controle está jogando agora?" —, respondida pelo camp
 O que mudou em **15/08/2026**: os dois deixaram de ser espaços
 de numeração diferentes. Até ali o `player` saía do índice de alocação do vpad
 do co-op (`_next_player_index`, ordem em que o grab confirmou na sessão) e a
-barra de LED do controle saía desta fila — e, com os quatro DualSense do usuário no
+barra de LED do controle saía desta fila — e, com quatro DualSense no
 rádio, três dos quatro acendiam um número e eram chamados de outro. Agora
 `CoopManager.numeros_de_jogador()` é a fonte única dos dois: quando `player`
 existe, ele é igual ao `player_slot`. A ordem de chegada é a verdade, e a barra
@@ -490,7 +499,7 @@ existe, ele é igual ao `player_slot`. A ordem de chegada é a verdade, e a barr
 
 | `reason`                | quando                                                      |
 |-------------------------|-------------------------------------------------------------|
-| `sessao_de_jogo_aberta` | só o `identity.renumber`, com `display_authority == "game"`; o `identity.number.set` vale com o jogo aberto desde 23/11/2026 (D-2311-O-NUMERO-DO-JOGADOR-TROCA-PELA-TELA-COM-O-JOGO-ABERTO) |
+| `sessao_de_jogo_aberta` | só o `identity.renumber`, com `display_authority == "game"`; o `identity.number.set` vale com o jogo aberto desde 23/11/2026 |
 | `controle_ausente`      | o `uniq` não está entre os presentes; número exibido só existe para quem está na mesa |
 | `numero_fora_da_mesa`   | `number` maior que a quantidade de presentes (a resposta traz `max`) |
 | `lock_timeout`          | os `RLock` dos registros não vieram em 5 s (mesmo teto do renumber) |
@@ -508,9 +517,8 @@ no renumber, para a interface não anunciar sucesso de um no-op. Desde 23/11/202
 | `coop.sync` | `{reconectar?: bool}` | `{status: "ok", players, active}`            |
 
 **O co-op sem interruptor (06/08/2026, decisão de produto):** o co-op local
-não é mais uma opção — cada controle conectado é um jogador, sempre. Palavra
-de produto: *"se eu conecto 4 controles no PC eu espero, com 4 pessoas jogando, que
-cada um controle o próprio personagem"*.
+não é mais uma opção — cada controle conectado é um jogador, sempre: quatro
+controles no PC são quatro pessoas jogando, cada uma com o próprio personagem.
 
 - `coop.set {enabled: true}` continua ligando/reconciliando e **persiste** o
   gesto manual (é gesto do usuário: toma a posse do eixo `mode`).
@@ -531,8 +539,7 @@ de Steam Input suspendeu os vpads. Nesse estado o ciclo apenas desmonta o que
 sobrou: reconciliar **nunca** ressuscita o que o jogo suspendeu (a suspensão é
 `CoopManager.disable()`, que não depende da flag).
 
-**O Reconectar com o jogo aberto (20/12/2026,
-D-2012-O-RECONECTAR-COM-O-JOGO-ABERTO-RECRIA-OS-PADS-NA-ORDEM):** o botão
+**O Reconectar com o jogo aberto (20/12/2026):** o botão
 «Reconectar controles» da janela e o da bandeja mandam `coop.sync
 {reconectar: true}` (o nome mora em `coop.PEDIDO_DE_RECONECTAR`); o Salvar, o
 Aplicar e o Importar mandam `{}`. Com o jogo com a autoridade, o pedido passa
@@ -713,7 +720,7 @@ report, que tira o giroscópio nativo da janela de quem mira — a câmera não 
 em dobro no caminho Virtual). **Em Modo Nativo o pedido com `ligada` é
 recusado inteiro** (e o com `lado` ou `toque`, que também
 precisam do controle virtual), sem escrita nenhuma, com `status: "nativo"` — palavra
-de 24/09/2026 (`D-2409-NO-NATIVO-A-MIRA-FICA-CINZA`): no Nativo o chip fica
+de 24/09/2026: no Nativo o chip fica
 cinza e não grava. Os ajustes sem `ligada` gravam também no Nativo, com
 `alcance.tique = "nao_se_aplica"` e a `ressalva` dizendo que valem quando o
 modo voltar. No controle de fora sem nó de movimento, ou de família ainda sem medida
@@ -854,7 +861,7 @@ recusa sem gravar: `nativo`, `sem_jogo` ou `sem_mira`. `rampa: {subindo, valor}`
 |--------------------|------------------------------------|---------|
 | `gamepad.mask.set` | `{flavor: "dualsense" \| "xbox" \| "nintendo", uniq?: str}` | o do `gamepad.emulation.set`; `motivo: "aparelho_nao_vestiu"` quando o modo não subiu |
 
-Desde 27/10/2026 (D-2710-O-MODO-E-UM-SO-PARA-TODOS-OS-CONTROLES) o `flavor` é o modo
+Desde 27/10/2026 o `flavor` é o modo
 de TODOS os controles, gravado no perfil ativo pelo mesmo escritor do PS + L3 e do chip
 de modo; o `uniq` não escolhe controle. Modo vazio ou desconhecido é erro de parâmetro.
 O `gamepad.emulation.set` manual com `flavor` ou `caminho` passa pelo mesmo escritor, e
@@ -886,8 +893,8 @@ métodos do código saiu da docstring do servidor em 03/11/2026, e o que só a d
 
 - **`desktop.arranjo.apply`** carrega o `desktop` (arranjo `navegacao` ou `point_and_click`) com o que a aba
   Navegação gravou no perfil ATIVO (teclas, botões, `teclado_emulado` e a queda da supressão) e liga o mouse com as
-  velocidades do perfil: entrar na Navegação liga o mouse, pelo chip e pelo PS + R3
-  (D-2909-A-NAVEGACAO-LIGA-O-MOUSE). `arranjo` é `seção → estado` no vocabulário de `apply_profile_suppression`. Com
+  velocidades do perfil: entrar na Navegação liga o mouse, pelo chip e pelo PS + R3.
+  `arranjo` é `seção → estado` no vocabulário de `apply_profile_suppression`. Com
   `origin: manual`, o modo e o mouse ligado vão ao perfil ativo.
 - **`desktop.status.set`** é o «Status do Modo» da aba Navegação: o mouse, depois o teclado, e com `origin: manual`
   o `enabled` da seção `mouse` e o `teclado_emulado` no perfil ativo, numa gravação só.
@@ -912,7 +919,7 @@ autoswitch por janela, hotkey PS+D-pad):
   liga/desliga só quando o perfil diz Navegação (`mode.kind: desktop`): fora
   da Navegação quem desliga o mouse é a exclusão mútua do modo, e um perfil sem opinião
   de modo não desliga o mouse da Navegação (29/09/2026). Tudo respeitando o **lock manual**:
-  se a usuária mexeu na emulação (mouse
+  se quem usa mexeu na emulação (mouse
   OU gamepad) manualmente há menos de 30 s, o perfil NÃO toca no estado — não
   sequestra um gamepad virtual ligado na mão. É idempotente (não recria o
   device a cada tick do autoswitch);
@@ -920,18 +927,18 @@ autoswitch por janela, hotkey PS+D-pad):
   perfil que diz Navegação: ele liga o mouse com as velocidades da flag de
   sessão, como a entrada pelo chip;
 - **a entrada na Navegação** (`desktop.arranjo.apply` e o PS + R3) liga o mouse
-  sempre, com as velocidades do perfil ou da flag de sessão
-  (D-2909-A-NAVEGACAO-LIGA-O-MOUSE); o «Status do Modo» (`desktop.status.set`)
+  sempre, com as velocidades do perfil ou da flag de sessão;
+  o «Status do Modo» (`desktop.status.set`)
   o desliga enquanto a Navegação estiver lá, e com `origin: manual` grava o `enabled`
   da seção `mouse` e o `teclado_emulado` no perfil ativo;
 - **restore no boot**: a seção `mouse` do
   último perfil NÃO é reaplicada — o estado da emulação no boot vem dos **flags
   persistidos** (`mouse_emulation.flag`/`gamepad_emulation.flag`), não do perfil.
-  Reaplicar matava o gamepad recém-restaurado e invertia a escolha da usuária a
+  Reaplicar matava o gamepad recém-restaurado e invertia a escolha de quem usa a
   cada boot. O perfil ainda restaura triggers/LEDs/teclado;
 - `suppress_desktop_emulation: true` → modo-jogo ligado (equivale a
   `daemon.emulation.suppress`); trocar para um perfil sem o campo libera a
-  supressão **somente se a supressão veio de perfil** — um toggle manual da usuária
+  supressão **somente se a supressão veio de perfil** — um toggle manual de quem usa
   (hotkey/GUI/CLI) nunca é revertido por perfil, e qualquer toggle manual há
   menos de 30 s congela a supressão (mesma janela do lock de perfil manual).
 
@@ -945,4 +952,4 @@ Código padrão JSON-RPC 2.0. Convenções do Hefesto - DualSense4Unix:
 - `-32004`: controle desconectou durante execução.
 
 ---
-Esta página é gerada de [`docs/protocol/ipc-unix-socket.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/ipc-unix-socket.md); corrija lá.
+Esta página nasce de [`docs/protocol/ipc-unix-socket.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/ipc-unix-socket.md).

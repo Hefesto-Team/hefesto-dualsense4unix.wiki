@@ -9,14 +9,14 @@ sandbox.
 
 Com o arquivo `Hefesto-Dualsense4Unix-<versão>-x86_64.flatpak` da release em
 mãos (ou o `io.github.hefesto_team.hefesto_dualsense4unix.flatpak` que o
-`scripts/build_flatpak.sh --bundle` grava na raiz do repositório):
+`scripts/build_flatpak.sh --bundle` grava na raiz do clone):
 
 ```bash
 flatpak install --user Hefesto-Dualsense4Unix-<versão>-x86_64.flatpak
 ```
 
-Ou construa a partir do código (precisa do `flatpak-builder` e do remoto
-Flathub configurado):
+Ou construa a partir do código, num clone (precisa do `flatpak-builder` e do
+remoto Flathub configurado):
 
 ```bash
 git clone https://github.com/Hefesto-Team/hefesto-dualsense4unix.git
@@ -43,7 +43,7 @@ Depois de gravar, desconecte e reconecte o controle, e feche o Hefesto por intei
 ### O que o ajudante grava no sistema
 
 Os mesmos arquivos do `install_udev.sh`, do `.deb` e do `install.sh` (os caminhos
-estão em [instalacao.md](Usar-instalacao)):
+estão em [Instalação](Usar-instalacao)):
 
 ```text
 /etc/udev/rules.d/
@@ -169,4 +169,4 @@ rm -rf ~/.var/app/io.github.hefesto_team.hefesto_dualsense4unix/   # opcional: o
 ```
 
 ---
-Esta página é gerada de [`docs/usage/flatpak.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/flatpak.md); corrija lá.
+Esta página nasce de [`docs/usage/flatpak.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/flatpak.md).

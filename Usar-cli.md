@@ -1,6 +1,24 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/cli.md; não edite aqui -->
 # A linha de comando
 
+**Nesta página:**
+
+- [Resumo](#resumo)
+- [`led`](#led)
+- [`mouse`](#mouse)
+- [`profile`](#profile)
+- [`daemon`](#daemon)
+- [`gamepad`](#gamepad)
+- [`coop` e `controller`](#coop-e-controller)
+- [`freestyle`](#freestyle)
+- [`rumble`](#rumble)
+- [`mic`](#mic)
+- [`speaker`](#speaker)
+- [`doctor`](#doctor)
+- [Códigos de saída](#códigos-de-saída)
+- [`esquecer-controles`](#esquecer-controles)
+- [Instrumentos](#instrumentos)
+
 A referência da linha de comando `hefesto-dualsense4unix`. Todo subcomando
 aceita `--help`, e `hefesto-dualsense4unix --install-completion <shell>`
 instala o completar pelo Tab no bash e no zsh.
@@ -13,6 +31,7 @@ instala o completar pelo Tab no bash e no zsh.
 | `status` | o perfil em vigor e uma linha por controle (`--json`) |
 | `doctor` | o diagnóstico (`--fix`, `--fix-safe`, `--quiet`, `--perfis`, `--json`) |
 | `battery` | a bateria de cada controle (`--json`) |
+| `basico <etapa>` | a conferência do aparelho, por etapa: `retrato`, `sessao`, `eixos` e `entrada` só leem; `saidas`, `som` e `haptica` escrevem no controle e devolvem o que havia |
 | `led --color …` | a cor da barra de luz (`--brightness` opcional) |
 | `mouse on/off/status` | o controle como mouse e teclado |
 | `profile list/show/activate/create/delete/apply/save` | os perfis |
@@ -25,7 +44,7 @@ instala o completar pelo Tab no bash e no zsh.
 | `rumble policy/passthrough/provar` | a intensidade da vibração, o repasse do jogo e a prévia do «Do estilo» |
 | `gamepad steam-input list/remove` | os jogos com o Steam Input ligado |
 | `native on/off/status` | o Modo Nativo |
-| `coop on/status` | os jogadores |
+| `coop on/off/status` | os jogadores; o `off` diz que o co-op fica sempre ligado e sai com `2` |
 | `controller list/target` | a quem os comandos de saída se aplicam |
 | `mic …` | o microfone do controle |
 | `speaker …` | o alto-falante e o fone do controle |
@@ -109,7 +128,7 @@ hefesto-dualsense4unix daemon enable
 ```
 
 Não existe `daemon reload` na linha de comando; o método `daemon.reload` do
-socket está em [hotkeys.md](Usar-hotkeys).
+socket está em [Atalhos no controle](Usar-hotkeys).
 
 ## `gamepad`
 
@@ -139,7 +158,7 @@ hefesto-dualsense4unix gamepad steam-input remove 2111190      # pelo número do
 hefesto-dualsense4unix gamepad steam-input remove 'mullet'     # ou por parte do nome
 ```
 
-Ver [jogos-e-mascaras.md](Usar-jogos-e-mascaras).
+Ver [Que modo usar em cada jogo](Usar-jogos-e-mascaras).
 
 ## `coop` e `controller`
 
@@ -189,7 +208,7 @@ estilo»; sai com `2` e diz o porquê quando não há o que tocar.
 | `led-on`, `led-off`, `led-release` | a luz do botão do microfone: acesa diz que o microfone está vivo. `led-release` devolve a luz ao driver |
 | `canal on`, `canal off` | o ato inteiro do microfone do controle: o canal no sistema e o mudo do próprio controle, como o botão da tela |
 | `volume <0-100>` | o volume da captura do microfone |
-| `bt`, `bt-status` | a ponte do microfone pelo Bluetooth, e o seu diagnóstico ([bluetooth.md](Usar-bluetooth)) |
+| `bt`, `bt-status` | a ponte do microfone pelo Bluetooth, e o seu diagnóstico ([Bluetooth](Usar-bluetooth)) |
 
 ```bash
 hefesto-dualsense4unix mic canal on --uniq <endereço>
@@ -248,7 +267,7 @@ Os que têm leitura ou aplicação direta no controle (`status`, `battery`, `tes
 ## `esquecer-controles`
 
 Faz o Hefesto esquecer os controles, como numa máquina nova, e os devolve
-depois. Ver [esquecer-os-controles.md](Usar-esquecer-os-controles).
+depois. Ver [Esquecer os controles](Usar-esquecer-os-controles).
 
 ## Instrumentos
 
@@ -276,8 +295,8 @@ de luz até o controle ser desligado; o comando fica para medir. Ele apaga tamb�
 as luzes de jogador. `player-leds` liga e desliga a escrita das luzes de
 jogador, para isolar quem trava a barra.
 
-O protocolo está em [ipc-unix-socket.md](Protocolo-ipc-unix-socket) e na
+O protocolo está em [Protocolo IPC — Unix Socket JSON-RPC 2.0](Protocolo-ipc-unix-socket) e na
 [referência do DualSense](Protocolo-dualsense-referencia-canonica).
 
 ---
-Esta página é gerada de [`docs/usage/cli.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/cli.md); corrija lá.
+Esta página nasce de [`docs/usage/cli.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/cli.md).

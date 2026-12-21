@@ -1,6 +1,20 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/protocol/udp-schema.md; não edite aqui -->
 # Protocolo UDP — DSX canônico + dialeto do Hefesto
 
+**Nesta página:**
+
+- [Endpoint](#endpoint)
+- [Dois envelopes, a mesma porta](#dois-envelopes-a-mesma-porta)
+- [Ordinais do `InstructionType`](#ordinais-do-instructiontype)
+- [Instruções](#instruções)
+- [Modos de gatilho do DSX (`TriggerMode`)](#modos-de-gatilho-do-dsx-triggermode)
+- [`controllerIndex`](#controllerindex)
+- [`TriggerThreshold` — o que a chave faz (e onde não faz nada)](#triggerthreshold--o-que-a-chave-faz-e-onde-não-faz-nada)
+- [Fidelidade ao DSX original — o que falta](#fidelidade-ao-dsx-original--o-que-falta)
+- [Teto](#teto)
+- [Rate limiting](#rate-limiting)
+- [Extensões futuras (v2)](#extensões-futuras-v2)
+
 ## Endpoint
 
 `127.0.0.1:6969` (UDP). **Fixo** — não há arquivo de configuração que mude isso.
@@ -18,7 +32,7 @@ não reinicia subsistemas — sem o restart, o daemon segue escutando na 6969.
 ### Quem pode mandar
 
 Qualquer processo local. **Não há autenticação, token ou allowlist**: quem
-alcança a porta manda gatilho, cor, player-LED e deadzone no controle do usuário. É
+alcança a porta manda gatilho, cor, player-LED e deadzone no controle de quem usa. É
 compatibilidade com o DSX por decisão — os mods de Cyberpunk,
 Forza e Assetto Corsa escrevem cru nessa porta e não têm onde carregar
 credencial.
@@ -251,4 +265,4 @@ IPs inativos evictados por `_sweep` periódico (máximo 1x/s).
 Schema nomeado (`{"type": "trigger", "side": "left", "mode": "Rigid", "params": {"position": 5, "force": 200}}`) previsto para v1.x+, sem pressa. Até lá, clientes enviam v1.
 
 ---
-Esta página é gerada de [`docs/protocol/udp-schema.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/udp-schema.md); corrija lá.
+Esta página nasce de [`docs/protocol/udp-schema.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/udp-schema.md).

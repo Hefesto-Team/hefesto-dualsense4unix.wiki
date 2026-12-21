@@ -2,7 +2,7 @@
 # Que modo usar em cada jogo
 
 A pergunta do dia a dia: abri um jogo, o que escolho na aba **Jogar**? Os modos
-estão explicados em [modos.md](Usar-modos).
+estão explicados em [Como o controle chega ao jogo](Usar-modos).
 
 ## Como decidir
 
@@ -88,4 +88,4 @@ Para o perfil ativo continuar valendo em qualquer jogo, ligue o Modo Freestyle
 na aba Jogar.
 
 ---
-Esta página é gerada de [`docs/usage/jogos-e-mascaras.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/jogos-e-mascaras.md); corrija lá.
+Esta página nasce de [`docs/usage/jogos-e-mascaras.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/jogos-e-mascaras.md).

@@ -1,6 +1,18 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/receita-backport-portal-cosmic.md; não edite aqui -->
 # O portal de captura do COSMIC corrigido
 
+**Nesta página:**
+
+- [Em uma linha](#em-uma-linha)
+- [De onde vem cada peça](#de-onde-vem-cada-peça)
+- [O que o script faz](#o-que-o-script-faz)
+- [Dependências de build](#dependências-de-build)
+- [Instalar](#instalar)
+- [O drop-in de outro projeto](#o-drop-in-de-outro-projeto)
+- [Voltar](#voltar)
+- [A prova](#a-prova)
+- [Uma versão nova](#uma-versão-nova)
+
 O `xdg-desktop-portal-cosmic` do Pop!_OS 24.04 (`1.11.0~1792525517~24.04~f448ddf`)
 aborta no meio de um compartilhamento de tela com
 `ext_image_copy_capture_session_v1: error 1: create_frame sent before the previous
@@ -16,6 +28,9 @@ dele. O Hefesto constrói o portal da versão que o dpkg diz, com o PR pelo
 portal em execução não traz a cura.
 
 ## Em uma linha
+
+Na pasta do clone (instalação pelo `./install.sh`; quem instalou por pacote clona antes, com
+`git clone https://github.com/Hefesto-Team/hefesto-dualsense4unix.git`):
 
 ```bash
 scripts/construir_portal_cosmic_backport.sh
@@ -138,6 +153,8 @@ systemctl --user try-restart --no-block org.freedesktop.impl.portal.desktop.cosm
 
 ## A prova
 
+Na pasta do clone:
+
 ```bash
 scripts/construir_portal_cosmic_backport.sh --conferir-programa /usr/libexec/xdg-desktop-portal-cosmic
 ```
@@ -155,4 +172,4 @@ Pop entregar o PR, o código 9 aposenta o passo, e o doctor passa a aprovar a
 versão de cima pelo `A-ORIGEM-JA-CURA.txt`.
 
 ---
-Esta página é gerada de [`docs/usage/receita-backport-portal-cosmic.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/receita-backport-portal-cosmic.md); corrija lá.
+Esta página nasce de [`docs/usage/receita-backport-portal-cosmic.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/receita-backport-portal-cosmic.md).

@@ -1,7 +1,28 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/troubleshooting.md; não edite aqui -->
 # Solução de problemas
 
-Comece sempre por:
+**Nesta página:**
+
+- [O controle não aparece pelo cabo](#o-controle-não-aparece-pelo-cabo)
+- [O controle não aparece pelo Bluetooth](#o-controle-não-aparece-pelo-bluetooth)
+- [O ícone da bandeja não aparece](#o-ícone-da-bandeja-não-aparece)
+- [O serviço não sobe](#o-serviço-não-sobe)
+- [O perfil do jogo não entra](#o-perfil-do-jogo-não-entra)
+- [A vibração do jogo dura um instante e morre](#a-vibração-do-jogo-dura-um-instante-e-morre)
+- [A barra de luz não pega a cor pelo Bluetooth](#a-barra-de-luz-não-pega-a-cor-pelo-bluetooth)
+- [O Steam Input pega o controle](#o-steam-input-pega-o-controle)
+- [O teclado do controle não escreve letras](#o-teclado-do-controle-não-escreve-letras)
+- [O L3 não abre o teclado na tela](#o-l3-não-abre-o-teclado-na-tela)
+- [O cursor anda sozinho](#o-cursor-anda-sozinho)
+- [A calibração diz «Mexeu»](#a-calibração-diz-mexeu)
+- [A tela mostra um anel girando no lugar da aba](#a-tela-mostra-um-anel-girando-no-lugar-da-aba)
+- [O direcional não responde em jogo do Pixel Game Maker MV](#o-direcional-não-responde-em-jogo-do-pixel-game-maker-mv)
+- [O pydantic do sistema é antigo](#o-pydantic-do-sistema-é-antigo)
+- [Flatpak: o controle não aparece](#flatpak-o-controle-não-aparece)
+- [Diagnóstico geral](#diagnóstico-geral)
+
+O que fazer quando o controle não aparece, o serviço não sobe ou o jogo não recebe o que a
+tela mostra. Comece sempre por:
 
 ```bash
 hefesto-dualsense4unix doctor          # confere a instalação; --fix corrige o que puder
@@ -20,14 +41,18 @@ Com outros conectados, pelo cabo ou pelo Bluetooth, a tabela traz a linha de cad
 um e falta só a do controle do cabo.
 
 ```bash
-lsusb | grep -i 054c                   # o DualSense é 054c:0ce6 (o Edge, 054c:0df2)
+lsusb | grep -iE '054c|057e'
 ls -l /dev/hidraw*
 ```
 
-- **Faltam as regras udev**: reaplique ([instalacao.md](Usar-instalacao), «Reaplicar
+O `054c` é a Sony (o DualSense é `054c:0ce6`, o Edge `054c:0df2`), e o `057e`
+é a Nintendo (o Pro Controller e o 8BitDo no modo Switch são `057e:2009`).
+
+- **Faltam as regras udev**: reaplique ([Instalação](Usar-instalacao), «Reaplicar
   as regras udev») e desconecte e reconecte o controle.
-- **Sem `systemd-logind`**: a permissão da sessão depende dele
- .
+- **Sem `systemd-logind`**: a permissão da sessão depende dele, e as
+  distribuições sem ele (Alpine com OpenRC, Void, Artix) não são suportadas
+  ([Instalação](Usar-instalacao)).
 - **O controle conecta e desconecta em laço** (`dmesg` mostra `error -71` ou
   `device descriptor read/64`): é o controle se enumerando sob carga. O
   instalador põe duas curas, e as duas valem no próximo plugue, sem reiniciar:
@@ -35,9 +60,9 @@ ls -l /dev/hidraw*
   mais para aparecer) e a do `snd_usb_audio`
   (`/etc/modprobe.d/hefesto-dualsense-storm.conf`), que preserva o microfone e
   o fone. O `hefesto-dualsense4unix doctor` diz se falta alguma. A alternativa é
-  desligar o áudio USB do controle:
-  `sudo bash scripts/install_udev.sh --disable-usb-audio` (sem microfone e fone
-  pelo cabo). Use uma das duas, nunca as duas.
+  desligar o áudio USB do controle, na pasta do clone (instalação pelo
+  `./install.sh`): `sudo bash scripts/install_udev.sh --disable-usb-audio` (sem
+  microfone e fone pelo cabo). Use uma das duas, nunca as duas.
 
 ## O controle não aparece pelo Bluetooth
 
@@ -45,11 +70,11 @@ ls -l /dev/hidraw*
 
 - Reinicie o serviço: `systemctl --user restart hefesto-dualsense4unix.service`.
 - Pareie de novo, pela aba Conexões ou pelo `bluetoothctl`
-  ([bluetooth.md](Usar-bluetooth)).
+  ([Bluetooth](Usar-bluetooth)).
 - Com o controle no cabo e no Bluetooth ao mesmo tempo, desconecte o cabo.
 
 O pareamento que some sozinho está em «Quando o pareamento some», em
-[bluetooth.md](Usar-bluetooth).
+[Bluetooth](Usar-bluetooth).
 
 ## O ícone da bandeja não aparece
 
@@ -61,7 +86,7 @@ O pareamento que some sozinho está em «Quando o pareamento some», em
   ```
 
   O instalador liga a primeira sozinho.
-- **COSMIC**: ver [cosmic.md](Usar-cosmic).
+- **COSMIC**: ver [O Hefesto no COSMIC](Usar-cosmic).
 
 ## O serviço não sobe
 
@@ -93,12 +118,12 @@ O perfil existe e o jogo abre com outro.
    com o Proton o nome do processo é o do Wine, nunca o `.exe` do jogo. Tire o
    `process_name` do arquivo do perfil e deixe a classe da janela
    (`steam_app_<número>`), ou refaça a regra escolhendo o jogo em **Nome do
-   jogo**, no editor da aba Perfis ([perfis.md](Usar-perfis)).
+   jogo**, no editor da aba Perfis ([Escrever um perfil à mão](Usar-perfis)).
 2. **O Modo Freestyle está ligado** na aba Jogar: com ele, o perfil ativo vale
    em qualquer jogo.
 3. **Uma janela Wayland nativa fora do COSMIC e dos compositores wlroots**: no
    GNOME e no KDE, a troca automática só enxerga janelas X11 e XWayland
-   ([cosmic.md](Usar-cosmic)).
+   ([O Hefesto no COSMIC](Usar-cosmic)).
 4. **Você acabou de trocar de perfil à mão**: a troca automática espera 30
    segundos para não desfazer a sua escolha, e volta sozinha depois disso.
    Trocar de novo reinicia a espera.
@@ -133,7 +158,10 @@ minimizada, ou o aviso de microfone liga e desliga em laço.
 
 É a Steam com o suporte a controle PlayStation ligado, que pega o controle e o
 transforma em teclado e mouse. O instalador desliga isso nos jogos, e o vigia do
-Steam Input mantém desligado ([instalacao.md](Usar-instalacao)). À mão:
+Steam Input mantém desligado ([Instalação](Usar-instalacao)). Por qualquer
+instalação, `hefesto-dualsense4unix doctor --fix-safe` o desliga de novo. À mão,
+na pasta do clone (instalação pelo `./install.sh`; no `.deb`, o mesmo script
+está em `/usr/share/hefesto-dualsense4unix/scripts/`):
 
 ```bash
 bash scripts/disable_steam_input.sh --status    # só olha
@@ -142,7 +170,7 @@ bash scripts/disable_steam_input.sh --restore   # volta à cópia de segurança
 ```
 
 O touchpad mover o cursor do computador não é esse defeito: é o comportamento
-padrão, em qualquer modo ([modos.md](Usar-modos)). O ponteiro do touchpad é
+padrão, em qualquer modo ([Como o controle chega ao jogo](Usar-modos)). O ponteiro do touchpad é
 relativo, como o de um notebook; o da Steam leva o cursor a uma posição fixa da
 tela.
 
@@ -174,7 +202,7 @@ vem no pacote.
   Options pausa o mouse e o teclado do controle.
 - Pelo Bluetooth, com o microfone ligado, o driver de fábrica lê o som como
   botões e mexe o cursor. O módulo do Hefesto corrige isso; reinicie o
-  computador depois de instalar ([bluetooth.md](Usar-bluetooth)).
+  computador depois de instalar ([Bluetooth](Usar-bluetooth)).
 
 ## A calibração diz «Mexeu»
 
@@ -213,7 +241,7 @@ sudo bash "$(flatpak info --show-location io.github.hefesto_team.hefesto_dualsen
 Rodado de dentro do Flatpak, o ajudante não grava nada: só imprime esse comando.
 
 Depois, reconecte o controle e feche o Hefesto por inteiro antes de abrir de
-novo ([flatpak.md](Usar-flatpak)).
+novo ([O Hefesto pelo Flatpak](Usar-flatpak)).
 
 ## Diagnóstico geral
 
@@ -221,7 +249,7 @@ Para anexar a uma issue:
 
 ```bash
 { grep PRETTY_NAME /etc/os-release; uname -r; echo "$XDG_CURRENT_DESKTOP / $XDG_SESSION_TYPE"
-  hefesto-dualsense4unix version; lsusb | grep -i 054c; ls -l /dev/hidraw* /dev/uinput
+  hefesto-dualsense4unix version; lsusb | grep -iE '054c|057e'; ls -l /dev/hidraw* /dev/uinput
   hefesto-dualsense4unix doctor --para-colar
   journalctl --user -u hefesto-dualsense4unix.service -n 30 --no-pager; } > diagnostico.txt 2>&1
 ```
@@ -233,4 +261,4 @@ Veja também [as nove abas](Usar-abas) e
 [o 8BitDo](Usar-troubleshooting-8bitdo).
 
 ---
-Esta página é gerada de [`docs/usage/troubleshooting.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/troubleshooting.md); corrija lá.
+Esta página nasce de [`docs/usage/troubleshooting.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/troubleshooting.md).

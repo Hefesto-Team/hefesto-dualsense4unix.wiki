@@ -44,4 +44,4 @@ O `./uninstall.sh` a remove.
   de aplicativos, pelo ícone da bandeja ou com `hefesto-dualsense4unix-gui`.
 
 ---
-Esta página é gerada de [`docs/usage/hotplug.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/hotplug.md); corrija lá.
+Esta página nasce de [`docs/usage/hotplug.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/hotplug.md).

@@ -1,15 +1,26 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/bluetooth.md; não edite aqui -->
 # Bluetooth
 
+**Nesta página:**
+
+- [Parear pela aba Conexões](#parear-pela-aba-conexões)
+- [Parear pelo terminal](#parear-pelo-terminal)
+- [O que o instalador faz pelo Bluetooth](#o-que-o-instalador-faz-pelo-bluetooth)
+- [Quando o pareamento some](#quando-o-pareamento-some)
+- [O 8BitDo pelo Bluetooth](#o-8bitdo-pelo-bluetooth)
+- [O som pelo Bluetooth](#o-som-pelo-bluetooth)
+
 O Hefesto trata o cabo e o Bluetooth do mesmo jeito: gatilhos, vibração, luz,
 número do jogador, giroscópio, microfone e alto-falante funcionam nos dois. O
 que muda é o pareamento, e que o rádio tem um limite de controles por adaptador.
 
 ## Parear pela aba Conexões
 
+![Aba Conexões](images/aba-08-conexoes.png)
+
 1. Na aba **Conexões**, abra o adaptador que vai receber o controle e ligue o
    **Procurar**.
-2. No controle, segure **PS + Create** até a barra de luz piscar rápido.
+2. No controle, faça o gesto de pareamento dele (abaixo).
 3. O controle aparece na lista. Clique em **Parear** na linha dele. Se não
    conectar, a linha ganha o selo «Não conectou», e o **Parear** dessa linha
    tenta de novo no mesmo adaptador (se o controle já era pareado ali, esquece
@@ -17,9 +28,19 @@ que muda é o pareamento, e que o rádio tem um limite de controles por adaptado
 
 Nas próximas vezes, um toque no PS liga o controle e ele volta sozinho.
 
+O gesto de cada controle:
+
+- **DualSense**: com o controle desligado, segure **Create** e,
+  sem soltar, segure **PS** até a barra de luz piscar
+  ([a Sony](https://www.playstation.com/en-us/support/hardware/pair-dualsense-controller-bluetooth/)).
+- **Pro Controller**: aperte o botão **SYNC**, no alto do controle, ao lado do
+  conector USB-C ([o diagrama da Nintendo](https://en-americas-support.nintendo.com/app/answers/detail/a_id/27538)).
+- **8BitDo SN30 Pro**: ligue no modo DirectInput/PS4 (**Start + A**), o que
+  conecta de primeira pelo rádio ([o 8BitDo](Usar-troubleshooting-8bitdo)).
+
 Com mais de um adaptador, a aba Conexões também move um controle de um adaptador
 para outro. Quantos controles cabem em cada um, e como dividi-los, está em
-[bluetooth-varios-adaptadores.md](Usar-bluetooth-varios-adaptadores).
+[Vários controles por Bluetooth](Usar-bluetooth-varios-adaptadores).
 
 ## Parear pelo terminal
 
@@ -29,8 +50,8 @@ power on
 agent on
 default-agent
 scan on
-# segure PS + Create no controle até a barra piscar rápido,
-# e espere aparecer "Wireless Controller" com o endereço
+# faça o gesto de pareamento do controle (acima)
+# e espere aparecer o nome dele com o endereço
 pair  AA:BB:CC:00:00:FF      # o endereço que apareceu
 trust AA:BB:CC:00:00:FF
 connect AA:BB:CC:00:00:FF
@@ -39,20 +60,6 @@ exit
 
 Em até cinco segundos o Hefesto encontra o controle; `hefesto-dualsense4unix
 status` mostra a linha dele, «Controle N», com `BT — bateria` e a carga.
-
-### Por que o PS + Create
-
-O controle entra em modo de pareamento pelo PS + Create porque ninguém construiu
-a alternativa, e não porque o controle a proíba. O DualSense tem uma porta para
-gravar o pareamento pelo cabo, o feature report `0x0A` («Set Bluetooth
-Pairing»), descrito em
-dualsense-plataforma-e-identidade.md,
-§3. Três ressalvas:
-
-1. o grau do documento é `afirmado-no-doc`: nenhum byte foi mandado ao controle;
-2. o Hefesto não o usa: não está implementado;
-3. o próprio documento desaconselha, porque uma escrita mal formada troca o
-   pareamento de um controle em uso.
 
 ## O que o instalador faz pelo Bluetooth
 
@@ -64,7 +71,7 @@ dualsense-plataforma-e-identidade.md,
   Bluetooth quando ele trava.
 
 O `uninstall.sh` desfaz tudo isso. A lista completa está em
-[instalacao.md](Usar-instalacao).
+[Instalação](Usar-instalacao).
 
 ## Quando o pareamento some
 
@@ -75,9 +82,10 @@ observado foi ligar dois controles Nintendo no mesmo instante.
 
 - Ligue um controle por vez e espere ele conectar antes do próximo.
 - O instalador oferece o BlueZ 5.88 corrigido
-  ([receita-backport-bluez.md](Usar-receita-backport-bluez)).
-- As cópias de pareamento ficam guardadas; `scripts/bt_bonds_restore.sh` as
-  devolve. Ele é manual de propósito: se o controle já trocou a chave dele,
+  ([O BlueZ corrigido](Usar-receita-backport-bluez)).
+- As cópias de pareamento ficam guardadas. Na pasta do clone (instalação pelo
+  `./install.sh`), `scripts/bt_bonds_restore.sh` as devolve; os pacotes não o
+  trazem. Ele é manual de propósito: se o controle já trocou a chave dele,
   impor a antiga cria um laço de falha.
 - Parear de novo sempre resolve.
 
@@ -90,7 +98,7 @@ sobrou em outro adaptador.
 Use o modo DirectInput/PS4: nele o 8BitDo se apresenta como um DualShock 4
 (`054c:05c4`) e conecta de primeira. No modo Switch (`057e:2009`) ele cai sob
 carga pelo rádio. O endereço muda com o modo, então cada modo é um pareamento.
-Detalhes em [troubleshooting-8bitdo.md](Usar-troubleshooting-8bitdo).
+Detalhes em [O 8BitDo SN30 Pro](Usar-troubleshooting-8bitdo).
 
 ## O som pelo Bluetooth
 
@@ -102,7 +110,7 @@ instala.
 - **O microfone** de cada controle já vem ligado. Enquanto algum programa o
   escuta, ele divide o rádio com os comandos do controle, e a conta de quantos
   cabem por adaptador muda
-  ([bluetooth-varios-adaptadores.md](Usar-bluetooth-varios-adaptadores)).
+  ([Vários controles por Bluetooth](Usar-bluetooth-varios-adaptadores)).
 - O microfone pelo rádio precisa do módulo `hid-playstation` do Hefesto. O de
   fábrica lê o som como se fossem botões: desliga o microfone em um segundo e
   mexe o cursor sozinho. Sem o módulo (Secure Boot sem a chave inscrita, ou um
@@ -111,7 +119,7 @@ instala.
 - **O alto-falante e o fone** do controle recebem o som pelo mesmo canal.
 
 A ponte do microfone pode ser conferida com
-`hefesto-dualsense4unix mic bt-status` ([cli.md](Usar-cli)).
+`hefesto-dualsense4unix mic bt-status` ([A linha de comando](Usar-cli)).
 
 ---
-Esta página é gerada de [`docs/usage/bluetooth.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/bluetooth.md); corrija lá.
+Esta página nasce de [`docs/usage/bluetooth.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/bluetooth.md).

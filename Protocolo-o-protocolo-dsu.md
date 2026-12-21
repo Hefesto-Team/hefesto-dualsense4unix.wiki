@@ -1,6 +1,16 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/protocol/o-protocolo-dsu.md; não edite aqui -->
 # O protocolo DSU (cemuhook) que o servidor do Hefesto fala
 
+**Nesta página:**
+
+- [1 · O cabeçalho (16 bytes) e o tipo](#1--o-cabeçalho-16-bytes-e-o-tipo)
+- [2 · Os pedidos](#2--os-pedidos)
+- [3 · As respostas](#3--as-respostas)
+- [4 · As regras do servidor](#4--as-regras-do-servidor)
+- [5 · Vetores (para quem implementa o outro lado)](#5--vetores-para-quem-implementa-o-outro-lado)
+- [Fontes (lidas, nunca copiadas)](#fontes-lidas-nunca-copiadas)
+- [Grau de confiança](#grau-de-confiança)
+
 Só bytes e regras: o que um emulador (Azahar, Dolphin, Cemu) precisa receber
 para aceitar o Hefesto como fonte de toque e de movimento. Cada fato leva a
 fonte. **Nenhuma linha de código de terceiro está aqui**: o que se leu em
@@ -195,4 +205,4 @@ zerados (a prova saiu do repositório em 12/12/2026).
   o aparelho, ainda não foi feito.
 
 ---
-Esta página é gerada de [`docs/protocol/o-protocolo-dsu.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/o-protocolo-dsu.md); corrija lá.
+Esta página nasce de [`docs/protocol/o-protocolo-dsu.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/o-protocolo-dsu.md).

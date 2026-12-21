@@ -1,6 +1,17 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/mods-do-dualsensex.md; não edite aqui -->
 # Integrando mods DSX
 
+**Nesta página:**
+
+- [Protocolo](#protocolo)
+- [`TriggerThreshold`: leia antes de usar](#triggerthreshold-leia-antes-de-usar)
+- [Jogos via Proton](#jogos-via-proton)
+- [Exemplo Python](#exemplo-python)
+- [Como saber se o daemon aceitou](#como-saber-se-o-daemon-aceitou)
+- [Rate limiting](#rate-limiting)
+- [Mods conhecidos](#mods-conhecidos)
+- [Protocolo v2](#protocolo-v2)
+
 Este guia é o dos mods do DSX, pelo UDP. A extensão do Hefesto (o `hefesto-mod.json`, o processo na caixa,
 o lançador) é outro contrato:
 [a porta das modificações](Protocolo-porta-das-modificacoes).
@@ -111,4 +122,4 @@ Para descobrir onde um mod cai, olhe os contadores: `udp.applied.*` sobe quando 
 Não existe, e não há trabalho em andamento. A ideia — schema nomeado, campos por chave em vez de array posicional — está registrada como *extensão futura* em `docs/protocol/udp-schema.md`; não há implementação, spec fechada nem prazo. O contrato em vigor é o v1 posicional, e `version != 1` continua sendo descartado com log de aviso.
 
 ---
-Esta página é gerada de [`docs/usage/mods-do-dualsensex.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/mods-do-dualsensex.md); corrija lá.
+Esta página nasce de [`docs/usage/mods-do-dualsensex.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/mods-do-dualsensex.md).

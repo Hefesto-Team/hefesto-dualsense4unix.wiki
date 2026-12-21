@@ -30,4 +30,4 @@ parado antes da troca chega à ponta; o commit de fora no meio da faixa, a lista
 chave já retirada e a lista adulterada por essa chave ficam recusados.
 
 ---
-Esta página é gerada de [`docs/usage/troca-da-chave.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/troca-da-chave.md); corrija lá.
+Esta página nasce de [`docs/usage/troca-da-chave.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/troca-da-chave.md).

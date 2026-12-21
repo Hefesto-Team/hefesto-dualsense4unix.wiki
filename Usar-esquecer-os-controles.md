@@ -1,8 +1,8 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/esquecer-os-controles.md; não edite aqui -->
 # Esquecer os controles
 
-Para ver como o Hefesto se comporta na primeira vez que um controle é
-conectado, sem perder o que ele já sabe:
+O `esquecer-controles` guarda o que o Hefesto sabe dos controles e o esquece, para ver
+de novo a primeira vez que um controle é conectado; o `--restaurar` devolve tudo.
 
 ```bash
 hefesto-dualsense4unix esquecer-controles --seco      # só mostra o que faria
@@ -59,4 +59,4 @@ ele foi pareado de novo durante o teste, a chave antiga morreu no controle, e o
 - O nome dos adaptadores Bluetooth, que é do computador, não do controle.
 
 ---
-Esta página é gerada de [`docs/usage/esquecer-os-controles.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/esquecer-os-controles.md); corrija lá.
+Esta página nasce de [`docs/usage/esquecer-os-controles.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/esquecer-os-controles.md).

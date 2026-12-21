@@ -1,6 +1,9 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/protocol/usb3-e-o-radio.md; não edite aqui -->
 # Por que USB 3.0 atrapalha 2,4 GHz — a fonte da afirmação
 
+De onde vem a afirmação de que o USB 3.0 atrapalha o rádio de 2,4 GHz dos controles, e o que
+ela autoriza o produto a dizer.
+
 - **Levantado em:** 25/08/2026
 - **Por que existe:** o produto afirma, em **quatro** lugares, que USB 3.0 emite
   ruído em cima da faixa de 2,4 GHz — e não dizia de onde tirou isso. Autoridade
@@ -11,7 +14,7 @@
   arquivo sumir.
 - **Limite de escopo, declarado antes de qualquer afirmação:** **nada aqui foi
   medido no aparelho de teste.** Esta página cita terceiro, e só. A medição que fecharia
-  o ganho de afastar o rádio de banda larga desta máquina ainda não foi feita:
+  o ganho de afastar o rádio de banda larga da máquina de teste ainda não foi feita:
   depende de mover o hardware e de quem o tem em mãos.
 
 ---
@@ -33,12 +36,12 @@ O que a Intel afirma, e que é o que o produto repete:
 
 ## 2. O grau desta página, e ele não é "medido"
 
-**GRAU: `especificacao-de-terceiro`.** E dentro dele, o grau da minha
-conferência, que é menor do que eu gostaria e por isso está escrito:
+**GRAU: `especificacao-de-terceiro`.** E dentro dele, a conferência da fonte é
+menor que isso, e por isso está escrita:
 
 - o documento **existe**, o número e a data conferem, e ele é publicado pela
   USB-IF e pela Intel — os dois endereços acima;
-- **eu não li o PDF nesta sessão.** As duas tentativas de baixá-lo (usb.org e
+- **o PDF não foi lido.** As duas tentativas de baixá-lo (usb.org e
   intel.com) responderam **HTTP 403**. O conteúdo da tabela acima vem de
   resumo de busca, não do documento aberto;
 - portanto: **a existência e a identidade da fonte estão conferidas; os números
@@ -49,13 +52,13 @@ número errado não é decisão a preservar, e sai de todos os lugares onde apar
 
 ## 3. O que esta página NÃO autoriza a dizer
 
-Ruído existir **não** é ruído estar atrapalhando a máquina do usuário. As duas
+Ruído existir **não** é ruído estar atrapalhando a máquina de quem usa. As duas
 afirmações estão a uma medição de distância, e a medição não foi feita:
 
 1. **não** se pode dizer que o aparelho de 5 Gbps está derrubando o Bluetooth
-   do usuário — é hipótese, e é a W1 da §9 que a fecharia;
+   de quem usa — é hipótese, e é a W1 da §9 que a fecharia;
 2. **não** se pode prometer ganho por afastar o aparelho. Por isso a terceira
-   linha de R1 diz "não medi o ganho nesta máquina", e diz sempre;
+   linha de R1 diz "não medi o ganho na máquina de teste", e diz sempre;
 3. **não** se pode citar milímetro, altura de antena ou linha de visada. Esses
    números são conselho de montagem, não desta fonte.
 
@@ -75,4 +78,4 @@ tela, e o texto desta aba tem um dono único — **não** se edita aqui, ou duas
 mesma frase.
 
 ---
-Esta página é gerada de [`docs/protocol/usb3-e-o-radio.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/usb3-e-o-radio.md); corrija lá.
+Esta página nasce de [`docs/protocol/usb3-e-o-radio.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/protocol/usb3-e-o-radio.md).

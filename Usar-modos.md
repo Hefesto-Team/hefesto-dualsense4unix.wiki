@@ -1,10 +1,21 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/modos.md; não edite aqui -->
 # Como o controle chega ao jogo
 
+**Nesta página:**
+
+- [Status](#status)
+- [Modo](#modo)
+- [O que o jogo vê em cada modo de gamepad](#o-que-o-jogo-vê-em-cada-modo-de-gamepad)
+- [O Modo Freestyle](#o-modo-freestyle)
+- [Vários jogadores](#vários-jogadores)
+- [O touchpad](#o-touchpad)
+- [A vibração](#a-vibração)
+- [As Opções de Inicialização da Steam](#as-opções-de-inicialização-da-steam)
+
 A aba **Jogar** decide como o jogo enxerga os controles. São duas escolhas: o
 Status e o Modo. O modo vale para todos os controles de uma vez, no cabo e no
 rádio, do jogador 1 ao 4. Para o que funciona em cada jogo, veja
-[jogos-e-mascaras.md](Usar-jogos-e-mascaras).
+[Que modo usar em cada jogo](Usar-jogos-e-mascaras).
 
 ## Status
 
@@ -30,7 +41,7 @@ O Hefesto tenta os modos na ordem da lista e fica no primeiro que funciona
 naquele jogo, e o perfil do jogo guarda o que deu certo. O **PS + R3** passa
 ao modo à direita na barra da aba Jogar (Sony DualSense, Xbox, Navegação, Nativo, Steam
 Input, Nintendo Pro e de volta ao Sony DualSense), sem sair do jogo, nos controles todos
-(ver [hotkeys.md](Usar-hotkeys)).
+(ver [Atalhos no controle](Usar-hotkeys)).
 
 O jogo lê como o controle chega uma vez, quando abre. A troca de modo com o jogo
 aberto recria o controle virtual, e alguns jogos só o reconhecem reabrindo. Cor,
@@ -83,7 +94,7 @@ estava atrás sobe um número.
 
 O controle Nintendo Pro e o 8BitDo recebem luz de jogador própria, mas chegam
 ao jogo como o controle que já são, sem controle virtual (ver
-[troubleshooting-8bitdo.md](Usar-troubleshooting-8bitdo)).
+[O 8BitDo SN30 Pro](Usar-troubleshooting-8bitdo)).
 
 ## O touchpad
 
@@ -107,7 +118,7 @@ vibrar.
 O instalador põe o `hefesto-launch` nas Opções de Inicialização dos jogos da
 Steam, com a Steam fechada. É ele que esconde o controle físico e entrega o
 virtual. Num jogo novo, o vigia do Steam Input põe as opções sozinho quando a
-Steam fecha ([instalacao.md](Usar-instalacao)).
+Steam fecha ([Instalação](Usar-instalacao)).
 Com o serviço parado, o `hefesto-launch` só abre o jogo, sem esconder nada: no
 pior caso o jogo vê o controle duas vezes, e nunca nenhuma.
 
@@ -115,4 +126,4 @@ O instalador também desliga o Steam Input dos jogos (`--keep-steam-input`
 preserva).
 
 ---
-Esta página é gerada de [`docs/usage/modos.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/modos.md); corrija lá.
+Esta página nasce de [`docs/usage/modos.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/modos.md).
