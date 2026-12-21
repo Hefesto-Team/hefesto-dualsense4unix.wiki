@@ -1,0 +1,49 @@
+<!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/cosmic.md; não edite aqui -->
+# O Hefesto no COSMIC
+
+O COSMIC (Pop!_OS 24.04) é onde o Hefesto é testado com controles.
+
+| Recurso | Estado |
+|---|---|
+| controles pelo cabo e pelo Bluetooth, atalhos, mouse e teclado do controle | funcionam, sem depender da sessão gráfica |
+| a janela | abre em Wayland nativo; `./install.sh --force-xwayland` a abre pelo XWayland |
+| o ícone da bandeja | aparece na área de status do painel |
+| a troca automática de perfil | funciona em XWayland (a Steam e o Proton) e nas janelas Wayland nativas |
+
+## O ícone da bandeja
+
+O ícone aparece na área de status do painel do COSMIC, sem configuração. Se não
+aparecer, confira em Configurações, Painel, se o miniaplicativo da área de
+status está no painel. O menu dele abre a janela, troca de perfil e mostra o
+estado.
+
+O antigo miniaplicativo próprio do COSMIC saiu do projeto: o ícone da bandeja faz
+o mesmo e funciona fora do COSMIC. Um miniaplicativo instalado de antes sai com
+`./uninstall.sh --so-o-applet`.
+
+## A troca automática de perfil
+
+O Hefesto descobre o jogo em foco pela janela. No COSMIC:
+
+- **janelas XWayland** (a Steam, os jogos pelo Proton e a maioria dos jogos):
+  funciona. Com `DISPLAY` e `WAYLAND_DISPLAY` definidos, o Hefesto usa o X11;
+- **janelas Wayland nativas**: o Hefesto pergunta ao próprio COSMIC, pelo
+  protocolo `zcosmic_toplevel_info_v1`, sem nada a instalar. O `wlrctl` não
+  serve aqui: o COSMIC não publica o `wlr-foreign-toplevel-management` que ele
+  usa. Se o COSMIC não responder, o perfil ativo continua valendo; troque pela
+  janela, pela linha de comando ou com PS + direcional.
+
+No diário do serviço, `window_backend_selected backend=xlib` confirma o X11, e
+`autoswitch_compositor_unsupported` diz que o compositor não informou a janela.
+
+## Instalar
+
+O `./install.sh` padrão serve para o COSMIC. Duas opções que podem interessar:
+
+- `--enable-hotplug-gui` abre a janela do Hefesto no início da sessão (ver
+  [hotplug.md](Usar-hotplug));
+- `--keep-steam-input` mantém o Steam Input ligado (ver
+  [jogos-e-mascaras.md](Usar-jogos-e-mascaras)).
+
+---
+Esta página é gerada de [`docs/usage/cosmic.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/cosmic.md); corrija lá.

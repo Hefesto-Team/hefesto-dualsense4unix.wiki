@@ -1,0 +1,151 @@
+<!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/criar-extensao.md; não edite aqui -->
+# Sua primeira extensão
+
+Uma extensão é uma pasta com um `hefesto-mod.json` na raiz e um processo que fala com o Hefesto pela
+porta das modificações ([o contrato](Protocolo-porta-das-modificacoes)). O Hefesto a abre fora do serviço, numa caixa, só
+com as permissões que quem usa aceitou. Três comandos levam da pasta vazia à extensão no cartão.
+
+## 1. Criar
+
+    hefesto-dualsense4unix mod novo minha-luz
+
+A pasta `hefesto-mod-minha-luz` nasce com:
+
+| arquivo | o que é |
+| --- | --- |
+| `hefesto-mod.json` | o manifesto: id, nome, versão, a faixa da porta (`>=2,<3`), a licença e as permissões |
+| `servidor.py` | o exemplo: ao abrir, pisca a luz de cada controle ligado, um por um (cabo e rádio, de P1 a P4) | <!-- ref-externa: arquivo da extensão nova, não deste repositório -->
+| `hefesto_mod.py` | o kit, um arquivo só, só com a biblioteca padrão: copie, nunca edite |
+| `testes/test_servidor.py` | a prova do exemplo com a porta de mentira, sem o Hefesto | <!-- ref-externa: arquivo da extensão nova, não deste repositório -->
+| `LICENSE`, `pytest.ini`, `.gitignore`, `README.md`, `.github/workflows/ci.yml` | o molde de um repositório |
+
+## 2. Conferir
+
+    hefesto-dualsense4unix mod validar hefesto-mod-minha-luz
+
+Lê o manifesto como o instalador o lê e diz a frase do que está errado: campo fora da forma, faixa da
+porta que este Hefesto não fala, arquivo do processo que falta na pasta, `hefesto_mod.py` de uma
+versão mais velha que a deste Hefesto. Nada é instalado.
+
+## 3. Instalar e ligar
+
+    hefesto-dualsense4unix mod instalar hefesto-mod-minha-luz
+    hefesto-dualsense4unix mod ligar minha-luz
+
+A extensão aparece no cartão da aba Experimental. Ao ligar, o exemplo pisca a luz de cada controle da
+lista, um por um. Se algo não abre, o que a extensão escreveu está em:
+
+    hefesto-dualsense4unix mod diario minha-luz
+
+O diário junta a saída do processo (o `diario()` do kit escreve nele) e os gestos que tocaram a
+extensão, a linha mais nova primeiro.
+
+## O que o kit entrega
+
+| nome | para que serve |
+| --- | --- |
+| `Porta`, `RecusaDaPorta`, `abrir_a_porta` | o cliente: `await porta.pedir("luz.set", {...})`; o `error` da porta vira `RecusaDaPorta` com o `codigo` |
+| `ambiente_do_hefesto`, `ler_as_opcoes` | as variáveis `HEFESTO_MOD_*` e as escolhas de quem usa, com o valor do jogo em cena |
+| `fim_pelo_sinal`, `esperar_o_fim`, `rodar` | o sinal de parar do Hefesto acende o evento, a espera o aguarda; fora do Hefesto o processo sai com a frase no diário |
+| `diario` | uma linha no diário da extensão |
+| `ler_com_teto`, `varrer`, `lista_do_qsettings`, `Leitura` | os leitores de arquivo alheio: bytes com teto e o aviso do corte, varredura por `os.scandir` com teto de entradas e de tempo, a lista do QSettings |
+| `PortaDeMentira` | uma porta de verdade num socket de mentira, com quatro controles (dois no cabo, dois no rádio), que anota cada pedido |
+| `Ambiente`, `SemPortaError` | o que o `ambiente_do_hefesto` devolve (a porta, a ficha, o id, as pastas de dados e de opções); sem a porta e a ficha, ele levanta `SemPortaError` |
+| `xdg` | a pasta de uma variável XDG, com o padrão quando ela falta ou não é absoluta |
+| `API_DA_PORTA`, `VERSAO_DO_KIT` | a versão da porta que o kit fala e a do próprio kit |
+| `recusa_do_gatilho`, `recusa_do_padrao`, `CODIGO_DO_PEDIDO_INVALIDO` | a frase com que a porta recusaria um `gatilho.set` ou um padrão de `haptica.registrar` e `som.registrar` (`None` quando ela aceita), e o código da recusa; a `PortaDeMentira` recusa os mesmos pedidos |
+| `MODOS_DO_GATILHO`, `FIM_DEPOIS_DO_INICIO`, `MODOS_DE_DEPURACAO_DO_GATILHO` | os modos do gatilho com a faixa de cada parâmetro, os modos em que o fim vem depois do início e os modos de depuração que o `Custom` recusa |
+| `GOLPES_POR_PADRAO`, `DURACAO_MAXIMA_MS`, `PADROES_POR_EXTENSAO`, `PRAZO_DO_PREPARO_S` | os tetos do contrato: golpes por padrão, a duração de um golpe, os padrões por extensão e o prazo do `preparar` |
+
+`python3 hefesto_mod.py versao` diz a versão do kit. Quando o Hefesto traz um kit novo, a cópia velha
+da pasta é a que o `mod validar` acusa.
+
+## O que a extensão pode e o que não pode
+
+A extensão só faz o que o manifesto pede e quem usa aceitou: `ler:conexao` para a lista de controles,
+`escrever:luz` para a luz. Os `uniq` que a extensão recebe são apelidos (`ctl-` e 20 letras), nunca o endereço
+do aparelho, e valem nos quatro controles. O árbitro do serviço decide quando dois pedidos disputam a
+mesma luz (`{status: "coberto"}`).
+
+## A porta numa tela
+
+Cada método que escreve no controle leva o `uniq` do controle a que se dirige, do P1 ao P4, no cabo e no rádio. A
+forma dos campos e da resposta está no [contrato](Protocolo-porta-das-modificacoes#os-métodos).
+
+| o que a extensão quer | o método | a permissão |
+| --- | --- | --- |
+| apresentar-se (a primeira palavra) | `mod.ola` | a ficha e o `SO_PEERCRED` |
+| abrir o aparelho declarado (a primeira e única palavra) | `aparelho.abrir` | `aparelhos` e o aparelho declarado |
+| ouvir eventos | `eventos.assinar` | `ler:<tópico>` para cada um |
+| parar de ouvir | `eventos.desassinar` | os tópicos já assinados pela conexão |
+| a lista dos controles | `controles.lista` | `ler:conexao` |
+| o desenho do controle | `arte.controle` | `ler:conexao` |
+| a cor da luz | `luz.set` | `escrever:luz` |
+| a luz que pulsa | `luz.pulso` | `pedir:luz.pulso` |
+| as luzes de jogador | `leds.set` | `escrever:leds` |
+| a luz do microfone | `luz_do_mic.set` | `escrever:luz_do_mic` |
+| vibrar | `vibracao.set` | `escrever:vibracao` |
+| a força da vibração | `vibracao.escala` | `escrever:vibracao` |
+| o gatilho adaptativo | `gatilho.set` | `escrever:gatilho` |
+| guardar um toque de háptica | `haptica.registrar` | `escrever:haptica` |
+| tocar a háptica | `haptica.tocar` | `escrever:haptica` |
+| guardar um som | `som.registrar` | `escrever:som` |
+| tocar o som no controle | `som.tocar` | `escrever:som` |
+| o som do jogo no corpo do controle | `corpo.ligar` | `escrever:corpo` |
+| o alto-falante do controle | `alto_falante.ligar` | `escrever:alto_falante` |
+| o peso da mira | `mira.peso` | `escrever:mira` |
+| ligar ou desligar a mira | `mira.ligada` | `escrever:mira` |
+| o controle como mouse e teclado | `acessivel.ligar` | `pedir:acessivel` |
+| publicar um evento | `eventos.publicar` | `publicar:<tópico>` |
+| o estado dos acessórios na janela | `acessorios.estado` | `ler:acessorios.gesto` ou `publicar:acessorios.estado` |
+| responder a uma mensagem da página | `extensao.resposta` | a mensagem `para` ser desta extensão e estar à espera |
+| a lista de jogos do lançador | `lancador.jogos` | `lancador` |
+| abrir um jogo do lançador | `lancador.abrir` | `pedir:lancador.abrir` |
+| ligar a chave do jogo | `chave.ligar` | a `chave` no manifesto instalado |
+| ver a tela do jogo | `tela.ver` | `ler:jogo.tela` |
+| parar de ver a tela | `tela.parar` | `ler:jogo.tela` |
+| achar um valor na memória do jogo | `memoria.varrer` | `ler:jogo.memoria` |
+| estreitar a busca na memória | `memoria.refinar` | `ler:jogo.memoria` |
+
+## Uma extensão de lançador
+
+    hefesto-dualsense4unix mod novo meu-emulador --tipo lancador
+
+Ela não tem processo: o Hefesto roda o `leitor.py` numa caixa só de leitura e sem rede, quando uma das `fontes` muda, e lê o JSON que ele imprime. Troque a `PASTA`, as `EXTENSOES` e o `COMANDO` no leitor, e as `fontes`, os `comandos` e as `janelas` no manifesto.
+
+- Cada jogo sai com a `chave`, que nunca muda, e o `nome`; `caminho`, `titulo_do_jogo`, `janela`, `abrir` e `instalado` são opcionais.
+- O emulador abre tudo numa janela só, então o que separa um jogo do outro é o `titulo_do_jogo`. O jogo sem título fica no perfil «todos os jogos».
+- Com `atalhos_dos_jogos: true`, cada jogo instalado com `abrir` ganha um atalho no menu. O `mod validar --ler-os-jogos` diz quais ficariam sem, e por quê.
+
+## Uma extensão de feature
+
+É a de processo, do primeiro caminho, com uma função nova para o controle.
+
+- As `opcoes` do manifesto viram a janela «Configurar». A tela grava, e a extensão lê pelo `ler_as_opcoes`; quem assina `jogo.identidade` relê quando o jogo troca.
+- O `agora` mostra na janela o que a extensão publica em `acessorios.estado`.
+- Todo evento de controle diz o `uniq` e o `jogador`: o código serve do P1 ao P4, no cabo e no Bluetooth.
+- São até 12 escritas por segundo em cada controle. Vence o pedido mais forte, e no Modo Nativo a porta recusa com `-32011`: leia a recusa e não insista.
+
+Os campos e as permissões estão no [contrato](Protocolo-porta-das-modificacoes).
+
+## Os outros comandos
+
+| comando | o que faz |
+| --- | --- |
+| `mod listar` | as extensões instaladas e o estado de cada uma |
+| `mod permissoes <id>` | o que a extensão instalada pede, uma linha por permissão |
+| `mod desligar <id>` | desliga; o serviço para o processo da extensão |
+| `mod atualizar <id>` | baixa de novo; se a versão nova pede permissão nova, a extensão desliga até o «sim» |
+| `mod voltar <id>` | devolve a versão de antes da atualização, com as permissões e as opções de então |
+| `mod de-fabrica` | traz as extensões que o install traz; a removida só volta com `--de-novo <id>` |
+| `mod sem-caixa <id>` | sem o `bwrap`, deixa a extensão rodar sem caixa, com tudo o que você pode |
+| `mod remover <id>` | para, apaga o código, os dados e a linha do registro, e confere os três |
+
+## E o plugin de antes?
+
+O plugin em Python saiu do serviço em 14/12/2026; os arquivos de quem o usava seguem na pasta `plugins`, e o serviço
+avisa no diário quantos não carregam mais. O caminho é a extensão: a luz do microfone é o `luz_do_mic.set` e o perfil
+que saiu vem no `perfil_de_antes` do `perfil.trocou`.
+
+---
+Esta página é gerada de [`docs/usage/criar-extensao.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/criar-extensao.md); corrija lá.
