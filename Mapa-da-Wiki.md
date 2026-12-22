@@ -1,14 +1,14 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/; não edite aqui -->
 # Mapa da Wiki
 
-Uma linha por página, gerada do commit `e6d6d16748`, versão 0.9.5.9.
+Uma linha por página, gerada do commit `dc4cdbc771`, versão 0.9.5.9.
 
 | Página | Título | O que é | Fonte | Linhas |
 | --- | --- | --- | --- | ---: |
 | [Contribuir](Contribuir) | Contribuindo | Como ajudar o Hefesto, onde está cada coisa e como as peças falam. | `.github/CONTRIBUTING.md` | 128 |
 | [Guia-de-uso](Guia-de-uso) | Guia de uso | — | `docs/usage` | 33 |
 | [Home](Home) | Início | O DualSense completo no Linux: gatilhos adaptativos, luz, vibração, giroscópio, áudio e até quatro jogadores. | `README.md` | 20 |
-| [Leia-me](Leia-me) | Hefesto - DualSense4Unix | O DualSense completo no Linux: gatilhos adaptativos, luz, vibração, giroscópio, áudio e até quatro jogadores. | `README.md` | 134 |
+| [Leia-me](Leia-me) | Hefesto - DualSense4Unix | O DualSense completo no Linux: gatilhos adaptativos, luz, vibração, giroscópio, áudio e até quatro jogadores. | `README.md` | 140 |
 | [Mapa-dos-controles](Mapa-dos-controles) | O mapa dos controles | Cada recurso de cada controle, no cabo e no rádio, lado a lado. | `docs/data/mapa-controles.csv` | 35 |
 | [Mapa-energia](Mapa-energia) | Energia | Cada recurso de energia em cada controle, no cabo e no rádio; a legenda está no mapa dos controles. | `docs/data/mapa-controles.csv` | 25 |
 | [Mapa-entrada](Mapa-entrada) | Entrada | Cada recurso de entrada em cada controle, no cabo e no rádio; a legenda está no mapa dos controles. | `docs/data/mapa-controles.csv` | 36 |
