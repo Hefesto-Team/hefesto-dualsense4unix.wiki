@@ -162,7 +162,7 @@ desconhecida ou um processo que não foi o supervisor que abriu fecham a conexã
 | `luz.pulso` | `{uniq, cor: [r, g, b], cor_quente?, fundo (0 a 1), periodo_s}` ou `{uniq, parar: true}` | `pedir:luz.pulso` | `{aplicado, motivo, periodo_s?}` |
 | `lancador.jogos` | `{jogos: [{chave, nome, abrir: [...], janela?}]}` | `lancador` | `{recebidos}` |
 | `lancador.abrir` | `{chave}` | `pedir:lancador.abrir` | `{aberto, chave}` |
-| `controles.lista` | `{}` | `ler:conexao` | `{controles: [{uniq, jogador, cor?, luz?, tom?, modelo, transporte}]}` |
+| `controles.lista` | `{}` | `ler:conexao` | `{controles: [{uniq, jogador, cor?, luz?, tom?, luz_forte_do_jogador?, modelo, transporte}]}` |
 | `arte.controle` | `{modelo?}` | `ler:conexao` | `{modelo, svg, pecas, barra}` |
 | `chave.ligar` | `{}` | a `chave` no manifesto instalado | `{ligada}` |
 | `tela.ver` | `{tela?: {regioes: [...]}}` | `ler:jogo.tela` | `{status}` |
@@ -223,6 +223,8 @@ valendo: no corpo vale o mais forte, e nos motores fica o padrão do perfil, com
 toca na soltura do gatilho e a `pancada_do_lado` com o estalo do som, como no perfil. Toca só com um jogo aberto; na
 Bateria longa o corpo não toca e os motores descem à força da economia. No Modo Nativo e no Steam Input o jogo fala
 direto com o controle: o pedido recusa (`-32011`, com `{canal: "corpo", modo}`), e o que já estava pedido cala ali.
+No Nativo, o pedido inteiro (o `som_no_corpo` e o padrão dos `gatilhos`, que toca nos motores) vale onde a
+Vibração daquele controle está com a extensão (22/12/2026), com o tipo e a força dela, nunca o padrão do perfil.
 Vale por controle, de um a quatro, no cabo e no rádio. Com `som_no_corpo` pedido, a resposta diz o desfecho de agora
 em `corpo`: `tocando`, ou `cedeu` com o `motivo` (`sem_aparelho`, `forca_zero`, `sem_endpoint`, `jogo_no_endpoint`,
 `radio_cede`; o Pro e o 8BitDo respondem `sem_endpoint`). O toque de padrão registrado (`haptica.tocar`) honra a
@@ -647,7 +649,11 @@ do plástico, só quando o serviço sabe o plástico: `luz`, `[r, g, b]`, a cor 
 plástico» (a mesma da aba Iluminação; o plástico escuro e neutro fica sem a `luz`), e `tom`, `#rrggbb`, a cor da borda
 do controle nas telas, já legível no fundo escuro; e o `modelo` (`dualsense`), que o `arte.controle` recebe. As duas
 cores saem da tabela dos plásticos do Hefesto: a extensão não leva cópia da tabela, e o modelo novo chega sem mudar a
-extensão. Sem a lista do serviço, vale o controle do posto; a lista que falha volta vazia.
+extensão. Desde 21/12/2026, a `luz_forte_do_jogador`, `#rrggbb`: a cor que o serviço acende naquele controle (a do
+jogador, a escolhida na aba Iluminação ou a do plástico, sem a camada das extensões nem a do jogo), mais forte (o mesmo
+matiz na luz 0,65 e na saturação cheia; o cinza vira branco); sem a cor lida, a do número do jogador. É a cor que a
+`cor` de `padrao` `jogador` acende. A extensão relê a lista a cada conexão e a cada minuto, então a cor trocada na
+tela chega a ela em até um minuto. Sem a lista do serviço, vale o controle do posto; a lista que falha volta vazia.
 
 O `arte.controle {modelo?}` (`ler:conexao`, desde 05/12/2026) entrega o desenho do controle do Mapa, só para ler:
 `svg`, o mesmo arquivo que a tela desenha (a extensão nunca leva cópia), `pecas`, `{botão: id do grupo no svg}`
@@ -700,10 +706,19 @@ cabe recebe `-32014`, nunca o silêncio. A ordem é sempre a mesma: o modo, o ma
   microfone recusam com `-32011` e `data: {vence: "jogo", canal, modo: "nativo"}`; a barra de luz (`luz.set`), as
   luzes de jogador (`leds.set`) e o som no alto-falante (`som.tocar`) ficam com a extensão enquanto o jogo não os
   escreve (desde 20/12/2026, `CANAIS_QUE_O_NATIVO_DEIXA`): o serviço vê a luz e as luzes que o jogo manda pelo
-  controle virtual e o som do jogo no alto-falante do controle, e no canal em que vê o jogo, recusa só aquele. No
-  Steam Input a Steam pinta a barra e as luzes, e toda escrita recusa com `data.modo: "steam_input"` e a frase do
+  controle virtual e o som do jogo no alto-falante do controle, e no canal em que vê o jogo, recusa só aquele. Desde
+  22/12/2026, a seção daquele controle entregue à extensão (a pílula em `extensao:<id>` na Vibração, nos Gatilhos,
+  na Luz ou nos Controles) vence o Modo Nativo da aba Jogar (o estilo Nativo do perfil saiu na mesma data, e o
+  perfil que o tinha carrega sem estilo): todo canal dessa seção (`SECAO_DO_CANAL`) fica com a extensão, escreva o
+  jogo ou não, no `pedir`, no `corpo.ligar`, no `alto_falante.ligar` e no `acessivel.ligar` (pela seção Controles).
+  Nos motores, o `vibracao.set` chega ao `rumble.set` com a extensão que pede e escreve onde a Vibração é dela (o zero
+  passa só para quem acendeu), e o padrão dos motores do `corpo.ligar` toca ali também, com o tipo e a força dela,
+  nunca o padrão do perfil. A seção em automático segue como acima. No Steam Input a Steam pinta a barra e as luzes, e toda escrita recusa com `data.modo: "steam_input"` e a frase do
   Steam Input. A recusa do modo não conta nas recusas da extensão (nem no «Barrada»). Sem jogo em cena a escrita
-  sai: não há a quem ceder.
+  sai: não há a quem ceder. A recusa da seção (a pílula que não é da extensão) leva `data.motivo: "secao"` e a
+  `secao`. Desde 22/12/2026, a recusa pelo modo ou pela seção deixa a linha `mods_porta_calada` no diário do serviço
+  (`mod`, a `cor` do controle, `canal`, `motivo` em `modo=<modo>` ou `secao=<secao>`, `estado`), uma vez quando
+  começa ou muda e outra quando acaba (o mesmo pedido passa ou a extensão sai), por extensão, controle e canal.
 - **O mais forte.** Em cada canal sai o pedido mais forte, do jogo ou de uma extensão, sem soma e sem dono fixo.
   A força, de 0 a 1, é a amplitude de cada motor (o esquerdo é o `forte`, o direito o `fraco`); no gatilho, a
   maior força que o modo aplica em qualquer zona, de 1 a 8 (desligado e frequência 0 valem 0), e o empate fica com
@@ -1125,8 +1140,9 @@ código da extensão na tela. Cada `opcoes[]` tem `id`, `rotulo`, `tipo` e, opci
 `aparece_com`, `dica`, `unidade` e `zero`.
 
 - **`tipo`**: `escolha` (lista em `escolhas`), `ligado`, `numero`, `cor`, `deslizante`, `jogos`, `endereco`, `por_botao`, `botao_acao`, `atalho`, `alvo`, `curva`, `livre` (ver «As ações, os aparelhos e o controle livre»), `memoria`, `nativo`, `importar` e `css` (só em extensão de tema; ver «O CSS de quem usa»). A `cor` é um
-  seletor de cor da interface; o valor é `#rrggbb` em minúsculas, e um `padrao` que não seja `#rrggbb` recusa
-  o manifesto. O `deslizante` declara `minimo`, `maximo` e `passo` (`minimo` menor que `maximo`, `passo`
+  seletor de cor da interface; o valor é `#rrggbb` em minúsculas, e um `padrao` que não seja `#rrggbb` nem
+  `jogador` recusa o manifesto. O `padrao` `jogador` (desde 21/12/2026) guarda a palavra até a pessoa escolher: a
+  amostra mostra a `luz_forte_do_jogador` do menor jogador da mesa (sem mesa, a do P1), e cada controle acende a sua. O `deslizante` declara `minimo`, `maximo` e `passo` (`minimo` menor que `maximo`, `passo`
   maior que zero) e o `padrao`, **obrigatório** e dentro da faixa: é a posição inicial; a janela desenha um
   `input[type=range]` com a faixa dele, e o valor guardado cai no degrau do `passo` mais perto. Os `jogos` são
   uma lista de chaves de jogo, `steam_app_<N>` ou `jogo:<id da extensão>:<chave>` (a mesma forma da

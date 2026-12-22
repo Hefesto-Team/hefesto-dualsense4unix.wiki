@@ -28,7 +28,7 @@ O nome em `código` é a chave do recurso, a mesma que o código e os testes usa
 | [Entrada](Mapa-entrada) | 10 |
 | [Energia](Mapa-energia) | 5 |
 | [Identidade](Mapa-identidade) | 8 |
-| [Plataforma](Mapa-plataforma) | 61 |
+| [Plataforma](Mapa-plataforma) | 62 |
 | [Vários controles](Mapa-varios-controles) | 9 |
 
 ---

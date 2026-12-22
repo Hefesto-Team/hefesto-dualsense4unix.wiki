@@ -1,14 +1,10 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/; não edite aqui -->
 # Guia de uso
 
+- [As versões em que isto funciona](Usar-versoes-validadas): O que o produto confere sozinho, o que rodou na máquina de teste e o que ainda não foi testado.
 - [As nove abas](Usar-abas): A janela do Hefesto tem nove abas, nesta ordem: **Jogar · Gatilhos · Iluminação · Vibração · Navegação · Conexões · Sistema · Perfis · Experimental**.
 - [Instalação](Usar-instalacao): Os requisitos, as opções do instalador, o que ele muda no sistema e como desfazer; o caminho curto está no `README.md`.
-- [Que modo usar em cada jogo](Usar-jogos-e-mascaras): A pergunta do dia a dia: abri um jogo, o que escolho na aba **Jogar**?
-- [Atalhos no controle](Usar-hotkeys): O Hefesto reconhece combinações com o botão PS.
-- [A linha de comando](Usar-cli): A referência da linha de comando `hefesto-dualsense4unix`.
-- [As versões em que isto funciona](Usar-versoes-validadas): O que o produto confere sozinho, o que rodou na máquina de teste e o que ainda não foi testado.
-- [Bluetooth](Usar-bluetooth): O Hefesto trata o cabo e o Bluetooth do mesmo jeito: gatilhos, vibração, luz, número do jogador, giroscópio, microfone e alto-falante funcionam nos dois.
-- [O 8BitDo SN30 Pro](Usar-troubleshooting-8bitdo): O Hefesto não gerencia o 8BitDo: ele aparece na lista de controles externos (`hefesto-dualsense4unix controller list --external`) e chega ao jogo como o controle que já é.
+- [Como o controle chega ao jogo](Usar-modos): A aba **Jogar** decide como o jogo enxerga os controles.
 - [Solução de problemas](Usar-troubleshooting): O que fazer quando o controle não aparece, o serviço não sobe ou o jogo não recebe o que a tela mostra.
 
 ## Para quem desenvolve
@@ -22,12 +18,16 @@
 
 ## Mais
 
+- [A linha de comando](Usar-cli): A referência da linha de comando `hefesto-dualsense4unix`.
 - [Abrir a janela no início da sessão](Usar-hotplug): A janela do Hefesto não abre sozinha quando o controle é ligado.
-- [Como o controle chega ao jogo](Usar-modos): A aba **Jogar** decide como o jogo enxerga os controles.
+- [Atalhos no controle](Usar-hotkeys): O Hefesto reconhece combinações com o botão PS.
+- [Bluetooth](Usar-bluetooth): O Hefesto trata o cabo e o Bluetooth do mesmo jeito: gatilhos, vibração, luz, número do jogador, giroscópio, microfone e alto-falante funcionam nos dois.
 - [Escrever um perfil à mão](Usar-perfis): A aba Perfis cria e edita perfis sem digitar nada.
 - [Esquecer os controles](Usar-esquecer-os-controles): O `esquecer-controles` guarda o que o Hefesto sabe dos controles e o esquece, para ver de novo a primeira vez que um controle é conectado; o `--restaurar` devolve tudo.
 - [Integrando mods DSX](Usar-mods-do-dualsensex): Este guia é o dos mods do DSX, pelo UDP.
+- [O 8BitDo SN30 Pro](Usar-troubleshooting-8bitdo): O Hefesto não gerencia o 8BitDo: ele aparece na lista de controles externos (`hefesto-dualsense4unix controller list --external`) e chega ao jogo como o controle que já é.
 - [O Hefesto no COSMIC](Usar-cosmic): O COSMIC (Pop!_OS 24.04) é onde o Hefesto é testado com controles.
 - [O Hefesto pelo Flatpak](Usar-flatpak): O Hefesto também pode rodar como Flatpak.
+- [Que modo usar em cada jogo](Usar-jogos-e-mascaras): A pergunta do dia a dia: abri um jogo, o que escolho na aba **Jogar**?
 - [Toque e movimento nos emuladores, pelo servidor DSU](Usar-emuladores-pelo-dsu): O Hefesto fala o protocolo DSU (cemuhook) em `127.0.0.1:26760`.
 - [Vários controles por Bluetooth](Usar-bluetooth-varios-adaptadores): Como dividir vários DualSense com microfone entre adaptadores Bluetooth, e por que um adaptador só não comporta cinco controles ao mesmo tempo.

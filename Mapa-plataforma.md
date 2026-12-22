@@ -116,6 +116,7 @@ Cada recurso de plataforma em cada controle, no cabo e no rádio; a legenda est�
 | Controle virtual que o Hefesto cria `plataforma.vpad` | DualSense | sim | sim | [test_pads_virtuais.py](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/tests/unit/test_pads_virtuais.py) |
 | Controle virtual que o Hefesto cria `plataforma.vpad` | Nintendo Pro | parcial | parcial | — |
 | Controle virtual que o Hefesto cria `plataforma.vpad` | 8BitDo SN30 Pro | parcial | parcial | — |
+| O controle virtual se apresenta a todo jogo como o DualSense comum `plataforma.vpad.modelo` | DualSense | sim | sim | [test_pads_virtuais.py](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/tests/unit/test_pads_virtuais.py) |
 
 ---
 Esta página nasce de [`docs/data/mapa-controles.csv`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/data/mapa-controles.csv).
