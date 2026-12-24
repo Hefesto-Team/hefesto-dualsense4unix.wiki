@@ -31,8 +31,8 @@ Os ensaios citados aqui (`docs/data/ensaios.csv`, `scripts/ensaios/` e afins) fi
 ## O report de saída `0x02` num relance — os 47 bytes do `common`
 
 **Grau: FONTE DO MÓDULO** — a `struct dualsense_output_report_common` do
-driver que roda aqui (`assets/dkms/hid-playstation/hid-playstation.c:341-369`,
-com o `static_assert` de 47 bytes em `:349`) e o `dualsensectl` são idênticos
+driver que roda aqui (`assets/dkms/hid-playstation/hid-playstation.c:353-381`,
+com o `static_assert` de 47 bytes em `:382`) e o `dualsensectl` são idênticos
 campo a campo.
 
 | off | campo | faixa | validado por |
@@ -84,7 +84,7 @@ escada `0x31`-`0x39` os escreve:
 | apelido | é o mesmo que |
 |---|---|
 | **MEDIDO NO APARELHO** | **MEDIDO AQUI** — o que se viu no plástico, ou o que o `btmon` capturou no fio |
-| **LIDO NO FONTE** | **FONTE DO MÓDULO** quando a fonte é o driver desta árvore; **ALTA** quando é o header da Sony |
+| **LIDO NO FONTE** | **FONTE DO MÓDULO** quando a fonte é o driver desta árvore; **ALTA** quando é documentação pública |
 
 E a regra que a origina: **medir contra a ferramenta errada produz um resultado
 convincente e falso.** Em 01/08 mediu-se o gamepad virtual contra a `libSDL2`
@@ -113,45 +113,27 @@ desce.
 
 ## 1. De onde vem a documentação da Sony
 
-**O SDK do PS5 (`libpad` / `ScePad`) é fechado, sob NDA.** O acesso passa por
+**O kit de desenvolvimento do PS5 é fechado, sob acordo de sigilo.** O acesso passa por
 PlayStation Partners → GDPA → DevNet. Nada dele é público, e não adianta
 procurar.
 
-**Duas partes escaparam por vias legítimas, e são o alicerce deste documento:**
+**Duas partes são públicas, e são o alicerce deste documento:**
 
-### 1.1. O header da Sony dentro do Steamworks SDK — ALTA
+### 1.1. Os sete modos do gatilho na documentação do Steam Input — ALTA
 
-A Valve redistribui, no Steamworks SDK ≥ 1.55, o arquivo
-`public/steam/isteamdualsense.h`, que traz o header da Sony **verbatim**, com o
-cabeçalho `Copyright (C) 2019 Sony Interactive Entertainment Inc.`
+O Steam Input, da Valve, entrega o efeito de gatilho ao DualSense, e a chamada está na documentação pública:
+<https://partner.steamgames.com/doc/api/isteaminput>. As faixas saem do estudo de Nielk1, publicado sob a licença MIT:
+<https://gist.github.com/Nielk1/6d54cc2c00d2201ccb8c2720ad7538db>.
 
-Ele define a enum oficial dos modos de gatilho e as faixas de cada parâmetro:
-
-```c
-typedef enum ScePadTriggerEffectMode {
-  SCE_PAD_TRIGGER_EFFECT_MODE_OFF,
-  SCE_PAD_TRIGGER_EFFECT_MODE_FEEDBACK,
-  SCE_PAD_TRIGGER_EFFECT_MODE_WEAPON,
-  SCE_PAD_TRIGGER_EFFECT_MODE_VIBRATION,
-  SCE_PAD_TRIGGER_EFFECT_MODE_MULTIPLE_POSITION_FEEDBACK,
-  SCE_PAD_TRIGGER_EFFECT_MODE_SLOPE_FEEDBACK,
-  SCE_PAD_TRIGGER_EFFECT_MODE_MULTIPLE_POSITION_VIBRATION,
-} ScePadTriggerEffectMode;
-
-FeedbackParam { position(0~9); strength(0~8); }
-WeaponParam   { startPosition(2~7); endPosition; strength(0~8); }
-VibrationParam{ position(0~9); amplitude(0~8); frequency(0~255 Hz); }
-MultiplePositionFeedbackParam  { strength[10] (0~8); }
-SlopeFeedbackParam { startPosition; endPosition; startStrength(1~8); endStrength(1~8); }
-MultiplePositionVibrationParam { frequency(0~255); amplitude[10] (0~8); }
-```
-
-ATENÇÃO: **Ressalva jurídica, e a ressalva é séria:** o texto é da Sony e está marcado
-*"SIE CONFIDENTIAL"*. Use como referência de **semântica e faixas**, cite a
-URL — **nunca copie o header para dentro deste repositório.**
-
-Fonte, fixada no commit (o repositório não publica tag, e o ramo padrão anda):
-`https://github.com/rlabrecque/SteamworksSDK/blob/df2baabf574a738ef1ea90a7e89339107fc0a279/public/steam/isteamdualsense.h`
+| modo | o que faz | parâmetros e faixas |
+|---|---|---|
+| desligado | o gatilho fica solto | nenhum |
+| resistência | pesa a partir de um ponto do curso | posição 0 a 9; força 0 a 8 |
+| arma | pesa entre dois pontos e solta de uma vez | início 2 a 7; fim depois do início; força 0 a 8 |
+| vibração | treme a partir de um ponto | posição 0 a 9; amplitude 0 a 8; frequência 0 a 255 Hz |
+| resistência por posição | uma força para cada trecho do curso | dez forças, de 0 a 8 |
+| rampa | a força muda de um ponto a outro | início; fim; força inicial 1 a 8; força final 1 a 8 |
+| vibração por posição | uma amplitude para cada trecho do curso | frequência 0 a 255 Hz; dez amplitudes, de 0 a 8 |
 
 ### 1.2. O driver `hid-playstation` — escrito por um funcionário da Sony — ALTA
 
@@ -242,7 +224,7 @@ para de mandar na luz.
 ### O grau dos bytes de áudio, `common[4..7]`
 
 O driver **nomeia esses campos** — `headphone_volume`, `speaker_volume`, `mic_volume` e `audio_control` em
-`assets/dkms/hid-playstation/hid-playstation.c:350-353`, com os tetos `0x7f` e `0x40` escritos no próprio comentário
+`assets/dkms/hid-playstation/hid-playstation.c:362-365`, com os tetos `0x7f` e `0x40` escritos no próprio comentário
 do fonte (a origem upstream é a série do jack de áudio da Collabora, que entrou no 6.18; o que se cita por linha é o
 fonte do módulo). No Hefesto, os tetos são o `TETO_HEADPHONE_VOLUME` e o `TETO_MIC_VOLUME` de
 `core/ds_output_report.py`. O grau se parte em dois no byte 4 (fixado em 11/08/2026, pela releitura do fonte):
@@ -558,32 +540,31 @@ O caso de referência: em Zelda Skyward Sword, o alto-falante do controle faz os
 da espada, enquanto a TV toca o som normal do jogo.
 
 **No PS5** o jogo abre uma **porta de áudio dedicada** ao alto-falante do pad,
-paralela à saída principal. Não é mixagem: são portas diferentes. O SDK é fechado
-(NDA), mas três reimplementações abertas da `sceAudioOut` concordam no
-identificador (lidas em 12/10/2026; nenhuma declara de onde tirou os números, e
-a concordância entre as reimplementações não prova independência, por isso não sobe o grau):
+paralela à saída principal. Não é mixagem: são portas diferentes. O kit do
+console é fechado, mas três reimplementações abertas concordam no número (lidas
+em 12/10/2026: `boykopovar/AnyPS5@d592d54e11`, `shadps4-emu/shadPS4@e0a46675` e
+`KytyPS5/KytyPS5@df5b9b92`). Nenhuma declara de onde tirou os números, e a
+concordância não prova independência, por isso não sobe o grau:
 
-| o quê | valor | grau | fonte |
-|---|---|---|---|
-| porta do alto-falante do controle | `PADSPK = 4` | **MÉDIA** (fontes que concordam, origem não declarada) | `boykopovar/AnyPS5@d592d54e11:core/libs/prx/libSceAudioOut/src/AudioOut.cpp:24`; `shadps4/shadPS4@e0a46675:audioout.h:52` (API do PS4); `KytyPS5@df5b9b92:src/libs/audio.cpp:25-32` |
-| porta da vibração | `VIBRATION = 10` | **MÉDIA**, idem | `boykopovar/AnyPS5@d592d54e11:core/libs/prx/libSceAudioOut/src/AudioOut.cpp:25`; `KytyPS5@df5b9b92:src/libs/audio.cpp:25-32` |
-| API nova do PS5 (`AudioOut2`): alto-falante e vibração | `0x3` e `0x6` | **BAIXA** (fonte única) | `boykopovar/AnyPS5@d592d54e11:core/libs/prx/libSceAudioOut/src/AudioOut2PadMix.hpp:6-7` |
-| canais de cada uma dessas portas | 1 **ou 2** | **BAIXA**: o fonte aceita os dois; que o PS5 aceite estéreo é SUPOSTO | `boykopovar/AnyPS5@d592d54e11:core/libs/prx/libSceAudioOut/src/AudioOut2PadMix.cpp:9-10` |
-| volume padrão do alto-falante | 11626 de 32768 (−9 dB), ajustável por `sceAudioOutSetMixLevelPadSpk` | **MÉDIA** no PS4 (`shadps4/shadPS4@e0a46675:audioout.h:23`, comentário «default -9db»), **BAIXA** no PS5 (a AnyPS5 é a única) | `boykopovar/AnyPS5@d592d54e11:core/libs/prx/libSceAudioOut/src/AudioOut.cpp:31` |
+| o quê | valor | grau |
+|---|---|---|
+| porta do alto-falante do controle | 4 | **MÉDIA**: as três concordam, origem não declarada |
+| porta da vibração | 10 | **MÉDIA**: AnyPS5 e KytyPS5 |
+| as mesmas duas portas, na interface nova do PS5 | `0x3` e `0x6` | **BAIXA**: só a AnyPS5 |
+| canais de cada uma | 1 **ou 2** | **BAIXA**: a AnyPS5 aceita os dois; que o PS5 aceite estéreo é SUPOSTO |
+| volume padrão do alto-falante | 11626 de 32768 (−9 dB), ajustável pelo jogo | **MÉDIA** no PS4 (shadPS4), **BAIXA** no PS5 (só a AnyPS5) |
 
 O Hefesto não usa nenhum desses números: sob Proton o jogo acha o alto-falante
 pelo dispositivo de áudio do controle (seção «Como um jogo endereça esse
 canal»), e o `0x3` do `OUTPUT_PATH_SEL` abaixo é outra coisa, um campo do report.
 
 **Com o microfone do controle aberto, o PS5 enfraquece a vibração e o gatilho.**
-**MÉDIA.** O nome da função `scePadSetVibrationTriggerEffectWeakWhileEmbeddedMicInUse`
-está na tabela de exportação da AnyPS5
-(`boykopovar/AnyPS5@d592d54e11:core/libs/prx/libScePad/Export.cpp:260-263`, um
-stub que não faz nada), e a imprensa descreve o comportamento: ligado o
-microfone, o sistema força «Fraco» na vibração e no gatilho
+**MÉDIA.** A imprensa descreve: ligado o microfone, o sistema força «Fraco» na
+vibração e no gatilho
 (<https://www.laptopmag.com/news/ps5-dualsense-mic-weakens-adaptive-triggers-heres-how-to-turn-it-off>).
-Nenhum documento da Sony. **Se o Hefesto deve imitar isso NÃO está decidido**;
-pesa porque o único microfone de quem joga no PC pode ser o do DualSense.
+A AnyPS5 tem uma opção de jogo para o mesmo caso, que lá não faz nada. Nenhum
+documento da Sony. **Se o Hefesto deve imitar isso NÃO está decidido**; pesa
+porque o único microfone de quem joga no PC pode ser o do DualSense.
 
 **No hardware, a rota é um campo do report**, e está documentada — ALTA:
 
@@ -662,7 +643,7 @@ um DualSense.
 ### Os três campos que fazem o alto-falante soar
 
 Para fazer o alto-falante soar quando o fone sai, o driver escreve **três** campos —
-`assets/dkms/hid-playstation/hid-playstation.c:1536-1552`, no ramo `else` da
+`assets/dkms/hid-playstation/hid-playstation.c:1548-1564`, no ramo `else` da
 borda de `DS_STATUS1_HP_DETECT`:
 
 ```c
@@ -1274,19 +1255,15 @@ taxa declarada sente a escala errada. Trocar a máscara do pad não é desta med
 `core/physical_report_reader.py`.
 
 **O touchpad que a biblioteca do PS5 declara ao jogo não é o do fio — BAIXA.**
-A API devolve outra faixa: 1920×943 na AnyPS5
-(`boykopovar/AnyPS5@d592d54e11:core/libs/prx/libScePad/Export.cpp:78-80`) ou
-1920×950 no shadPS4 (`shadps4/shadPS4@e0a46675:pad.cpp:144-146`, API do PS4). As
-duas discordam e nenhuma diz de onde veio. O 1920×1080 do HID acima continua
-certo, e o pad virtual do Hefesto é HID: não muda.
+O jogo recebe outra faixa: 1920×943 na AnyPS5 (`boykopovar/AnyPS5@d592d54e11`)
+ou 1920×950 no shadPS4 (`shadps4-emu/shadPS4@e0a46675`, do PS4). As duas
+discordam e nenhuma diz de onde veio. O 1920×1080 do HID acima continua certo, e
+o pad virtual do Hefesto é HID: não muda.
 
 **A biblioteca entrega a orientação pronta, e o jogo liga a correção — BAIXA.**
-Os nomes `scePadSetTiltCorrectionState` (correção pela gravidade) e
-`scePadSetAngularVelocityDeadbandState` (zona morta do giroscópio) estão na
-tabela de exportação da AnyPS5
-(`boykopovar/AnyPS5@d592d54e11:core/libs/prx/libScePad/Export.cpp:202-225`),
-ligáveis por jogo. Os valores do PS5 não aparecem em fonte nenhuma: o filtro que
-a AnyPS5 usa é invento do próprio projeto.
+A correção pela gravidade e a zona morta do giroscópio são opções que cada jogo
+liga, pela AnyPS5 (`boykopovar/AnyPS5@d592d54e11`). Os valores do PS5 não
+aparecem em fonte nenhuma: o filtro que a AnyPS5 usa é invento do próprio projeto.
 
 **Lightbar — ALTA.** `lightbar_setup` bit1 é literalmente o **fade out**
 (confirma a armadilha do keepalive da barra de luz, já conhecida no Hefesto). `led_brightness`
@@ -1329,7 +1306,7 @@ com medição no fio: ver
 a pilha do Steam Input, seção 6-bis.
 
 **Os padrões de player LED — FONTE DO MÓDULO.** A tabela sai do driver, em
-`assets/dkms/hid-playstation/hid-playstation.c:1895-1901`, e o comentário logo
+`assets/dkms/hid-playstation/hid-playstation.c:1907-1913`, e o comentário logo
 acima (`:1831-1834`) diz de onde a tabela vem: *"Behavior on the PlayStation 5
 console is to center the player id across the LEDs"*.
 
@@ -1466,8 +1443,8 @@ A escala **não é percentual**: são **11 níveis** (5, 15, ..., 95, 100) num n
 (`forward_battery` em `integrations/uhid_gamepad.py`, no `_STATUS_OFFSET`, que vale o `BATTERY_STATUS_OFFSET` (52)).
 
 **Grau: FONTE DO MÓDULO** — o `switch` de `charging_status` dentro de `dualsense_parse_report` está em
-`assets/dkms/hid-playstation/hid-playstation.c:1786-1812`, com o `min(battery_data * 10 + 5, 100)` em `:1792` e
-`:1796`, e o Hefesto aplica a mesma conta nos dois sentidos. **Não medido:** o que o **jogo** faz com o número —
+`assets/dkms/hid-playstation/hid-playstation.c:1798-1824`, com o `min(battery_data * 10 + 5, 100)` em `:1804` e
+`:1808`, e o Hefesto aplica a mesma conta nos dois sentidos. **Não medido:** o que o **jogo** faz com o número —
 nenhum jogo foi observado lendo bateria do vpad.
 
 ---
@@ -1731,9 +1708,10 @@ Daí as duas regras, e nenhuma das regras é opcional:
 ### O caminho da cor do plástico — MEDIDO NOS DOIS TRANSPORTES
 
 **GRAU: ALTA, MEDIDO NOS ENSAIOS em 27/08/2026**, no cabo e no rádio, com o
-serial saindo dos dois. Foi `identificado-em-fonte-externa` de 15/08 até 27/08;
-o achado original do Hefesto é de **10/08/2026**, e ficou enterrado num
-transcrito de sessão — este parágrafo existe para que isso não se repita.
+serial saindo dos dois. **Quem descobriu foi o `dualshock-tools`**, com a detecção
+de cor de romek77: vêm de lá o pedido, o lugar da cor no serial e a tabela dos
+códigos. O `dualsense-ts` e o Senshi publicaram o mesmo caminho em outras
+linguagens. Os endereços e o crédito estão no `NOTICE`.
 
 O colorway de fábrica está no **serial impresso na traseira**, de 17 caracteres,
 nos **caracteres 5 e 6** (índices 4 e 5). O serial não é campo de leitura livre:
@@ -1764,9 +1742,9 @@ códigos, e a fonte da verdade das cores do Hefesto — `docs/data/cores-do-dual
 — conhece **31** (30/11/2026). Faltam aqui `13` HyperPop Techno Red, `14`
 HyperPop Remix Green, `15` HyperPop Rhythm Blue, `Z5` Monster Hunter Wilds, `Z7`
 Ghost of Yōtei Gold, `Z8` Ghost of Yōtei Black, `ZC` Astro Bot Joyful, `ZD`
-Marathon, `ZE` Genshin Impact e `ZF` 007 First Light. **`ZC` não é Ghost of
-Yōtei**, como o dualshock-tools diz: os seriais publicados com `ZC` são do Astro
-Bot Joyful (a procedência de cada código está no cabeçalho do CSV). O PRODUTO
+Marathon, `ZE` Genshin Impact e `ZF` 007 First Light. O `ZC` é o Astro Bot Joyful
+também no `dualshock-tools` de 24/12/2026 (`js/controllers/ds5-controller.js:433`;
+a procedência de cada código está na coluna `fonte` do CSV). O PRODUTO
 NÃO TEM MAIS ESSA LACUNA desde 25/09/2026:
 `integrations/cor_do_plastico.TABELA` é LIDA do CSV, com todos, e um código que
 nem o CSV conhece sai com o nome do modelo pelo PID («DualSense» ou «DualSense
@@ -1923,8 +1901,8 @@ apodrece sozinha. Quem acrescentar fonte aqui fixa também.
   Proveniência, `sha256` e a lista de patches em
   `assets/dkms/hid-playstation/patch/BASELINE`; o vanilla veio de
   `https://raw.githubusercontent.com/pop-os/linux/3af2f9de43174ce5063110f94b7b01226499ba13/drivers/hid/hid-playstation.c`
-- `isteamdualsense.h` (header da Sony no Steamworks SDK), fixado no commit —
-  `https://github.com/rlabrecque/SteamworksSDK/blob/df2baabf574a738ef1ea90a7e89339107fc0a279/public/steam/isteamdualsense.h`
+- Steam Input, documentação pública da Valve —
+  `https://partner.steamgames.com/doc/api/isteaminput`
 - `hid-playstation.c` (kernel mainline, autor da SIE), fixado na tag `v7.0` —
   `https://github.com/torvalds/linux/blob/v7.0/drivers/hid/hid-playstation.c`
 - Série de patches e cover letters na `linux-input` —

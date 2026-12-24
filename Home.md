@@ -16,5 +16,7 @@ O DualSense completo no Linux: gatilhos adaptativos, luz, vibração, giroscópi
 - [O painel do projeto](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/scripts/painel.py): `python3 scripts/painel.py --saida painel.html`
 - [A lista do que o produto usa](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/scripts/lista_do_que_o_produto_usa.py): `python3 scripts/lista_do_que_o_produto_usa.py --saida lista.json`
 
+O Hefesto é um projeto independente. DualSense, PlayStation, Xbox, Nintendo Switch e Steam são marcas de Sony, Microsoft, Nintendo e Valve, que não patrocinam, aprovam nem mantêm este projeto.
+
 ---
 Esta página nasce de [`README.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/README.md).

@@ -6,6 +6,7 @@
 - [Começar](#começar)
 - [Onde está cada coisa](#onde-está-cada-coisa)
 - [Como as peças falam](#como-as-peças-falam)
+- [Pôr ou trocar uma biblioteca](#pôr-ou-trocar-uma-biblioteca)
 - [Testar uma mudança em cinco minutos](#testar-uma-mudança-em-cinco-minutos)
 - [Antes do pull request](#antes-do-pull-request)
 - [As dez regras](#as-dez-regras)
@@ -17,6 +18,10 @@ simples ao mais fundo:
 1. **Contar como foi.** Um problema ou uma ideia vira uma [issue](https://github.com/Hefesto-Team/hefesto-dualsense4unix/issues/new/choose); dúvida de uso vai para as [Discussões](https://github.com/Hefesto-Team/hefesto-dualsense4unix/discussions/categories/q-a).
 2. **Medir.** Cole na issue a saída de `hefesto-dualsense4unix doctor --para-colar`. Ela não traz o endereço do controle nem o nome da sua conta.
 3. **Mexer no código.** Combine antes numa issue; o que já está em andamento está nas [issues abertas](https://github.com/Hefesto-Team/hefesto-dualsense4unix/issues). Quem contribui entra no `.mailmap`, e daí em diante o pull request é revisado.
+
+Ao enviar uma contribuição, você declara que o trabalho é seu, ou que pode enviá-lo, e o publica sob a GPL-3.0-or-later, a
+licença do projeto. O nome e o e-mail do commit e do `.mailmap` ficam públicos para sempre; para esconder o seu, use o
+[e-mail noreply do GitHub](https://docs.github.com/pt/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address).
 
 ## Começar
 
@@ -78,6 +83,24 @@ Para ir mais fundo: [o BlueZ corrigido](Usar-receita-backport-bluez),
 [o portal do COSMIC corrigido](Usar-receita-backport-portal-cosmic),
 [a troca da chave que assina](Usar-troca-da-chave), [as métricas](Usar-metrics) e
 [a primeira extensão](Usar-criar-extensao).
+
+## Pôr ou trocar uma biblioteca
+
+São três arquivos, e cada um responde uma pergunta:
+
+| arquivo | o que diz |
+| --- | --- |
+| `pyproject.toml` | o que o projeto pede, com o piso e, quando a versão nova quebra, o teto |
+| `constraints.txt` | o piso que a segurança exige |
+| `travas-python.txt` | a versão exata que se instala; é o «requirements» do projeto |
+
+1. Escreva o pedido no `pyproject.toml` e a versão exata no `travas-python.txt`.
+2. Uma biblioteca que se compila na máquina, como o PyGObject, leva teto: a versão nova pode pedir um pacote que o
+   sistema não tem. Suba o teto junto com o pacote que o `scripts/dev_bootstrap.sh` confere.
+3. Prove numa pasta limpa, porque a sua `.venv` já tem tudo e esconde a falta:
+   `git clone . /tmp/limpo && bash /tmp/limpo/scripts/dev_bootstrap.sh --with-tray`.
+
+O `install.sh` e o `scripts/dev_bootstrap.sh` instalam as versões do `travas-python.txt`.
 
 ## Testar uma mudança em cinco minutos
 

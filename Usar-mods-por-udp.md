@@ -1,5 +1,5 @@
-<!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/mods-do-dualsensex.md; não edite aqui -->
-# Integrando mods DSX
+<!-- gerado por scripts/wiki/gerar.py a partir de docs/usage/mods-por-udp.md; não edite aqui -->
+# Mods por UDP
 
 **Nesta página:**
 
@@ -12,21 +12,21 @@
 - [Mods conhecidos](#mods-conhecidos)
 - [Protocolo v2](#protocolo-v2)
 
-Este guia é o dos mods do DSX, pelo UDP. A extensão do Hefesto (o `hefesto-mod.json`, o processo na caixa,
+Este guia é o dos mods de jogo que comandam o controle por UDP. A extensão do Hefesto (o `hefesto-mod.json`, o processo na caixa,
 o lançador) é outro contrato:
 [a porta das modificações](Protocolo-porta-das-modificacoes).
 
-O daemon escuta UDP em `127.0.0.1:6969` — a mesma porta do DSX no Windows — e traduz as instruções para HID.
+O daemon escuta UDP em `127.0.0.1:6969`, a porta em que os mods já escrevem, e traduz as instruções para HID.
 
-**O formato canônico do DSX é aceito.** O pacote que o SDK da Paliverse emite (sem campo `version`, `type` como ordinal do enum, `parameters[0]` = `controllerIndex`) chega e é executado. O dialeto textual do Hefesto continua valendo em paralelo, na mesma porta.
+**O envelope numerado é aceito.** O pacote que os mods em C# emitem (sem campo `version`, `type` como ordinal do enum, `parameters[0]` = `controllerIndex`) chega e é executado. O envelope textual do Hefesto continua valendo em paralelo, na mesma porta.
 
-O que **ainda não** funciona sem adaptação está na tabela "Fidelidade ao DSX original — o que falta" em `docs/protocol/udp-schema.md`. O item que mais pesa: os modos de gatilho "prontos" do DSX (`Hard`, `Soft`, `Rigid`, `GameCube` e cia) viram o efeito mais próximo do Hefesto, e a sensação no gatilho não é a do original.
+O que **ainda não** funciona sem adaptação está na tabela "Fidelidade ao efeito original — o que falta" em `docs/protocol/udp-schema.md`. O item que mais pesa: os modos de gatilho "prontos" (`Hard`, `Soft`, `Rigid`, `GameCube` e cia) viram o efeito mais próximo do Hefesto, e a sensação no gatilho não é a do original.
 
 ## Protocolo
 
 Ver `docs/protocol/udp-schema.md` para o contrato completo.
 
-Envelope do **DSX canônico** — o que um mod C# já emite hoje:
+**Envelope numerado** — o que um mod C# já emite hoje:
 
 ```json
 {
@@ -38,7 +38,7 @@ Envelope do **DSX canônico** — o que um mod C# já emite hoje:
 }
 ```
 
-Envelope do **dialeto do Hefesto** — textual, o mesmo efeito:
+**Envelope textual do Hefesto** — o mesmo efeito:
 
 ```json
 {
@@ -51,17 +51,17 @@ Envelope do **dialeto do Hefesto** — textual, o mesmo efeito:
 }
 ```
 
-`version` ausente = envelope do DSX. `version` presente e diferente de `1` é dropado com log warn.
+`version` ausente = envelope numerado. `version` presente e diferente de `1` é dropado com log warn.
 
 ## `TriggerThreshold`: leia antes de usar
 
-Vira **deadzone do gatilho no gamepad virtual**, igual ao DSX: abaixo do limiar o jogo lê zero, do limiar em diante o valor bruto passa intacto (sem reescala). Três coisas que o exemplo acima não conta:
+Vira **deadzone do gatilho no gamepad virtual**: abaixo do limiar o jogo lê zero, do limiar em diante o valor bruto passa intacto (sem reescala). Três coisas que o exemplo acima não conta:
 
 - **Só tem efeito com a emulação de gamepad ligada.** Em Modo Nativo não existe pad virtual: o limiar é guardado e não faz nada. O daemon loga `udp_trigger_threshold` em `info` a cada mudança — é assim que se confere.
-- **Vale para cada jogador.** O limiar é guardado para o destino da aba Conexões (em «Todos», cada controle aberto), e o pad virtual de cada jogador corta o seu. Com o índice do DSX, o limiar é só do jogador dele.
+- **Vale para cada jogador.** O limiar é guardado para o destino da aba Conexões (em «Todos», cada controle aberto), e o pad virtual de cada jogador corta o seu. Com o índice do envelope numerado, o limiar é só do jogador dele.
 - **É pegajoso:** sobrevive à saída do mod. Mande `ResetToUserSettings` ao encerrar (ou reinicie o daemon) para voltar ao padrão `0`.
 
-O layout canônico do DSX (`[controllerIndex, side, value]`, com `side` em 1=Left / 2=Right) também é aceito.
+O layout numerado (`[controllerIndex, side, value]`, com `side` em 1=Left / 2=Right) também é aceito.
 
 ## Jogos via Proton
 
@@ -85,12 +85,12 @@ s.sendto(json.dumps(pkt).encode(), ("127.0.0.1", 6969))
 
 ## Como saber se o daemon aceitou
 
-Não há resposta no fio — UDP fire-and-forget, como no DSX. O que existe são contadores no `state_store`, visíveis pelo IPC de estado:
+Não há resposta no fio — UDP fire-and-forget. O que existe são contadores no `state_store`, visíveis pelo IPC de estado:
 
 - `udp.applied.<type>` — instrução executada.
 - `udp.error.<type>` — instrução conhecida que falhou na validação (parâmetro fora de range, preset inexistente, modo de gatilho sem tradução, nenhum controle de destino para o gatilho ou o limiar).
 - `udp.unknown_instruction` — `type` que este daemon não conhece (também vai para o log `warn`).
-- `udp.dsx_envelope` — pacote chegou no formato canônico do DSX (sem `version`).
+- `udp.envelope_numerado` — pacote chegou no envelope numerado (sem `version`).
 - `udp.indice_sem_jogador` — o mod pediu um índice (0 a 3 = jogador 1 a 4) sem controle na mesa; a instrução foi descartada, não aplicada a todos.
 - `udp.mic_led.pulse_degradado` — pediu `Pulse` no LED do mic e recebeu aceso fixo.
 - `udp.reset_parcial` — `ResetToUserSettings` rodou; o log diz o que voltou e o que não.
@@ -104,9 +104,9 @@ Não há resposta no fio — UDP fire-and-forget, como no DSX. O que existe são
 
 ## Mods conhecidos
 
-Nenhum mod do DSX Windows foi executado ponta a ponta contra este daemon. O que **foi** verificado é o formato do fio: o pacote canônico do SDK (envelope sem `version`, `type` ordinal, `parameters` na ordem do `Instruction.cs`) é aceito e aplicado, com teste automatizado e medição em socket real.
+Nenhum mod de fora foi executado ponta a ponta contra este daemon. O que **foi** verificado é o formato do fio: o pacote do SDK dos mods (envelope sem `version`, `type` ordinal, `parameters` na ordem do `Instruction.cs`) é aceito e aplicado, com teste automatizado e medição em socket real.
 
-Se um mod específico funciona depende dos **modos de gatilho** que ele usa: os paramétricos (`Resistance`, `Bow`, `Galloping`, `SemiAutomaticGun`, `AutomaticGun`, `Machine`, `CustomTriggerValue`) estão traduzidos; os "prontos" (`Hard`, `Soft`, `Rigid`, …) não.
+Se um mod específico funciona depende dos **modos de gatilho** que ele usa: os paramétricos (`Resistance`, `Bow`, `Galloping`, `SemiAutomaticGun`, `AutomaticGun`, `Machine`, `CustomTriggerValue`) estão traduzidos; os "prontos" (`Hard`, `Soft`, `Rigid`, …) viram o efeito mais próximo.
 
 | Mod                                | Jogo              | Status                                    |
 |------------------------------------|-------------------|-------------------------------------------|
@@ -122,4 +122,4 @@ Para descobrir onde um mod cai, olhe os contadores: `udp.applied.*` sobe quando 
 Não existe, e não há trabalho em andamento. A ideia — schema nomeado, campos por chave em vez de array posicional — está registrada como *extensão futura* em `docs/protocol/udp-schema.md`; não há implementação, spec fechada nem prazo. O contrato em vigor é o v1 posicional, e `version != 1` continua sendo descartado com log de aviso.
 
 ---
-Esta página nasce de [`docs/usage/mods-do-dualsensex.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/mods-do-dualsensex.md).
+Esta página nasce de [`docs/usage/mods-por-udp.md`](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/usage/mods-por-udp.md).

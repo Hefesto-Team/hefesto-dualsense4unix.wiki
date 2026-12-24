@@ -4,6 +4,7 @@
 - [As versões em que isto funciona](Usar-versoes-validadas): O que o produto confere sozinho, o que rodou na máquina de teste e o que ainda não foi testado.
 - [As nove abas](Usar-abas): A janela do Hefesto tem nove abas, nesta ordem: **Jogar · Gatilhos · Iluminação · Vibração · Navegação · Conexões · Sistema · Perfis · Experimental**.
 - [Instalação](Usar-instalacao): Os requisitos, as opções do instalador, o que ele muda no sistema e como desfazer; o caminho curto está no `README.md`.
+- [Privacidade: o que o Hefesto lê, guarda e baixa](Usar-privacidade): O Hefesto não pede conta, não mostra anúncio e não manda dado de uso a ninguém.
 - [Como o controle chega ao jogo](Usar-modos): A aba **Jogar** decide como o jogo enxerga os controles.
 - [Solução de problemas](Usar-troubleshooting): O que fazer quando o controle não aparece, o serviço não sobe ou o jogo não recebe o que a tela mostra.
 
@@ -24,7 +25,7 @@
 - [Bluetooth](Usar-bluetooth): O Hefesto trata o cabo e o Bluetooth do mesmo jeito: gatilhos, vibração, luz, número do jogador, giroscópio, microfone e alto-falante funcionam nos dois.
 - [Escrever um perfil à mão](Usar-perfis): A aba Perfis cria e edita perfis sem digitar nada.
 - [Esquecer os controles](Usar-esquecer-os-controles): O `esquecer-controles` guarda o que o Hefesto sabe dos controles e o esquece, para ver de novo a primeira vez que um controle é conectado; o `--restaurar` devolve tudo.
-- [Integrando mods DSX](Usar-mods-do-dualsensex): Este guia é o dos mods do DSX, pelo UDP.
+- [Mods por UDP](Usar-mods-por-udp): Este guia é o dos mods de jogo que comandam o controle por UDP.
 - [O 8BitDo SN30 Pro](Usar-troubleshooting-8bitdo): O Hefesto não gerencia o 8BitDo: ele aparece na lista de controles externos (`hefesto-dualsense4unix controller list --external`) e chega ao jogo como o controle que já é.
 - [O Hefesto no COSMIC](Usar-cosmic): O COSMIC (Pop!_OS 24.04) é onde o Hefesto é testado com controles.
 - [O Hefesto pelo Flatpak](Usar-flatpak): O Hefesto também pode rodar como Flatpak.

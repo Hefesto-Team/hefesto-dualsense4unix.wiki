@@ -115,7 +115,7 @@ carrega: `Off`, `Rigid`, `SimpleRigid`, `Pulse`, `PulseA`, `PulseB`,
 | `Vibration` | posição, amplitude, frequência | `[3, 4, 40]` |
 
 Valor fora da faixa impede o perfil de carregar. A tabela completa está em
-[Os modos de gatilho: o nome no código e o valor no fio](Protocolo-trigger-modes). Os nomes do DSX (`Medium`,
+[Os modos de gatilho: o nome no código e o valor no fio](Protocolo-trigger-modes). Os nomes que os mods por UDP usam (`Medium`,
 `Soft`, `Hard`, `GameCube` e parecidos) não são modos do Hefesto.
 
 ## O microfone e o alto-falante

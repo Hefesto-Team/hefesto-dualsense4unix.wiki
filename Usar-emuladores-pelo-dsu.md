@@ -15,6 +15,8 @@ Azahar recebe o touchpad do DualSense como a tela de baixo do 3DS e o giro sem
 depender do SDL; o Dolphin e o Cemu leem o mesmo servidor. O protocolo está em
 [O protocolo DSU (cemuhook) que o servidor do Hefesto fala](Protocolo-o-protocolo-dsu).
 
+Emulador é para o jogo que você comprou e copiou do seu console.
+
 ## No Hefesto
 
 Nada: o servidor nasce ligado. O número do jogador é o slot (jogador 1 é o

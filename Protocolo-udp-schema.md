@@ -1,5 +1,5 @@
 <!-- gerado por scripts/wiki/gerar.py a partir de docs/protocol/udp-schema.md; não edite aqui -->
-# Protocolo UDP — DSX canônico + dialeto do Hefesto
+# O protocolo UDP dos mods: o envelope numerado e o envelope textual
 
 **Nesta página:**
 
@@ -7,10 +7,10 @@
 - [Dois envelopes, a mesma porta](#dois-envelopes-a-mesma-porta)
 - [Ordinais do `InstructionType`](#ordinais-do-instructiontype)
 - [Instruções](#instruções)
-- [Modos de gatilho do DSX (`TriggerMode`)](#modos-de-gatilho-do-dsx-triggermode)
+- [Modos de gatilho do envelope numerado (`TriggerMode`)](#modos-de-gatilho-do-envelope-numerado-triggermode)
 - [`controllerIndex`](#controllerindex)
 - [`TriggerThreshold` — o que a chave faz (e onde não faz nada)](#triggerthreshold--o-que-a-chave-faz-e-onde-não-faz-nada)
-- [Fidelidade ao DSX original — o que falta](#fidelidade-ao-dsx-original--o-que-falta)
+- [Fidelidade ao efeito original — o que falta](#fidelidade-ao-efeito-original--o-que-falta)
 - [Teto](#teto)
 - [Rate limiting](#rate-limiting)
 - [Extensões futuras (v2)](#extensões-futuras-v2)
@@ -33,7 +33,7 @@ não reinicia subsistemas — sem o restart, o daemon segue escutando na 6969.
 
 Qualquer processo local. **Não há autenticação, token ou allowlist**: quem
 alcança a porta manda gatilho, cor, player-LED e deadzone no controle de quem usa. É
-compatibilidade com o DSX por decisão — os mods de Cyberpunk,
+compatibilidade com os mods que já existem, por decisão — os de Cyberpunk,
 Forza e Assetto Corsa escrevem cru nessa porta e não têm onde carregar
 credencial.
 
@@ -48,21 +48,21 @@ tem autoridade total sobre o controle. Não mude `udp_host` para `0.0.0.0`.
 
 O daemon aceita **os dois** e decide por conteúdo, nunca por adivinhação.
 
-**DSX canônico** — é o que o SDK da Paliverse emite. A classe `Packet` do SDK
-carrega só `Instruction[] instructions`, e `type` é o ordinal do enum
+**Envelope numerado** — é o que os mods em C# já emitem. A classe `Packet` do SDK
+deles carrega só `Instruction[] instructions`, e `type` é o ordinal do enum
 `InstructionType` serializado por `Newtonsoft.Json`:
 
 ```json
 { "instructions": [ {"type": 1, "parameters": [0, 2, 15, 0, 9, 6, 7, 10]} ] }
 ```
 
-**Dialeto do Hefesto** — textual, é o que a GUI, o CLI e os exemplos usam:
+**Envelope textual do Hefesto** — é o que a GUI, o CLI e os exemplos usam:
 
 ```json
 { "version": 1, "instructions": [ {"type": "TriggerUpdate", "parameters": ["right", "Galloping", 0, 9, 6, 7, 10]} ] }
 ```
 
-Regra: `version` **ausente** = envelope do DSX (contador `udp.dsx_envelope`).
+Regra: `version` **ausente** = envelope numerado (contador `udp.envelope_numerado`).
 `version` **presente e diferente de `1`** continua sendo descarte com `log.warn`
 (V2 5.10). `type` inteiro resolve pela tabela de ordinais; `type` string
 continua valendo.
@@ -77,22 +77,22 @@ continua valendo.
 | 4       | `TriggerThreshold`    | sim    |
 | 5       | `MicLED`              | sim    |
 | 7       | `ResetToUserSettings` | sim    |
-| 0, 6, 8+| `Invalid` / `GetDSXStatus` / `PlayerLEDNewRevision` | não — `udp.unknown_instruction` + `log.warn` |
+| 0, 6, 8+| `Invalid` / o pedido de estado / `PlayerLEDNewRevision` | não — `udp.unknown_instruction` + `log.warn` |
 
-**O enum do DSX não é único no ecossistema.** Quatro fontes públicas foram
+**O enum não é único entre os mods.** Quatro fontes públicas foram
 conferidas antes de fixar esta tabela:
 
-| fonte                                        | `TriggerThreshold` |
-|----------------------------------------------|--------------------|
-| `dvize/TarkovDSX` — `DSX/InstructionType.cs`  | 4 |
-| `WujekFoliarz/DualSenseY-v2` — `include/udp.hpp` | 4 |
-| `cosmii02/ForzaDSXlegacy` — `Program.cs`      | 4 |
-| `cosmii02/RacingDSX` — `Program.cs`           | **6** |
+| fonte                                    | `TriggerThreshold` |
+|------------------------------------------|--------------------|
+| um mod de tiro, no enum do SDK           | 4 |
+| um servidor que recebe os mesmos pacotes | 4 |
+| um mod de corrida, versão antiga         | 4 |
+| um mod de corrida, versão nova           | **6** |
 
-O RacingDSX troca `TriggerThreshold` com `PlayerLEDNewRevision`. Vale a maioria
-de 3 contra 1, e o desempate real é que o DualSenseY-v2 é um **servidor**: ele
+O último troca `TriggerThreshold` com `PlayerLEDNewRevision`. Vale a maioria
+de 3 contra 1, e o desempate real é que uma das três é um **servidor**: ele
 tem de casar com o que os mods realmente emitem. O ordinal 6 fica **sem
-mapeamento de propósito** — um mod do dialeto RacingDSX falha de forma visível
+mapeamento de propósito** — um mod que o use falha de forma visível
 em vez de mexer no que não foi pedido.
 
 ## Instruções
@@ -100,14 +100,14 @@ em vez de mexer no que não foi pedido.
 Coluna **efeito real** = o que o daemon faz de fato. Nenhuma linha é
 aspiracional: é o que `daemon/udp_server.py` executa, com teste para cada uma.
 
-| type                  | layout DSX                     | layout Hefesto      | efeito real |
+| type                  | layout numerado                | layout textual      | efeito real |
 |-----------------------|--------------------------------|---------------------|-------------|
 | `TriggerUpdate`       | `[idx, side, mode, p1..pN]`    | `[side, preset, …]` | O preset de `core/trigger_effects.py` vira o bloco do gatilho e vai à **camada do jogo** do controle de destino (`set_game_trigger_for`), como o que o jogo manda pelo pad virtual: o perfil de cada controle fica intacto embaixo e o gesto da pessoa vence até o mod repintar. Modos: ver abaixo. |
 | `RGBUpdate`           | `[idx, r, g, b]`               | idem                | A barra do jogador `idx + 1` (`apply_output_for`), com clamp em 0-255. |
-| `PlayerLED`           | `[idx, b1..b5]` (5 booleanos)  | `[idx, bitmask]`    | Os LEDs de jogador do controle `idx + 1` (`apply_output_for`). Desambiguado por aridade (6 params = DSX). |
-| `MicLED`              | `[idx, MicLEDMode]`            | `[state]`           | O LED do mic do controle `idx + 1` (no dialeto `[state]`, o destino do seletor). `Pulse` (1) **degrada** para aceso, com `udp.mic_led.pulse_degradado`. |
+| `PlayerLED`           | `[idx, b1..b5]` (5 booleanos)  | `[idx, bitmask]`    | Os LEDs de jogador do controle `idx + 1` (`apply_output_for`). Desambiguado por aridade (6 params = numerado). |
+| `MicLED`              | `[idx, MicLEDMode]`            | `[state]`           | O LED do mic do controle `idx + 1` (no textual, `[state]`, o destino do seletor). `Pulse` (1) **degrada** para aceso, com `udp.mic_led.pulse_degradado`. |
 | `TriggerThreshold`    | `[idx, side, value]`           | `[side, value]`     | **Deadzone do gatilho no gamepad virtual** — ver abaixo. |
-| `ResetToUserSettings` | `[idx]` ou `[]`                | `[]`                | **PARCIAL:** solta o gatilho que o DSX pintou (o do perfil volta) e zera as deadzones, só do controle `idx + 1`, ou de todos sem índice. Não restaura cor/player-LED/mic. |
+| `ResetToUserSettings` | `[idx]` ou `[]`                | `[]`                | **PARCIAL:** solta o gatilho que o mod pintou (o do perfil volta) e zera as deadzones, só do controle `idx + 1`, ou de todos sem índice. Não restaura cor/player-LED/mic. |
 
 `side` aceita `"left"`/`"right"` ou o ordinal do enum `Trigger` (1=Left, 2=Right).
 
@@ -118,12 +118,12 @@ incrementa `udp.error.<type>`; sucesso incrementa `udp.applied.<type>`.
 Não há validação por pydantic neste caminho: o parse é `json.loads` + checagem
 de tipo por instrução, no próprio `UdpHandler`.
 
-## Modos de gatilho do DSX (`TriggerMode`)
+## Modos de gatilho do envelope numerado (`TriggerMode`)
 
 **Traduzidos** — o preset do Hefesto tem a mesma assinatura de parâmetros que o
-helper C# correspondente (conferido em `DSX/Instruction.cs`):
+helper C# correspondente (conferido no `Instruction.cs` do SDK):
 
-| ordinal | `TriggerMode` do DSX      | preset do Hefesto        |
+| ordinal | `TriggerMode`             | preset do Hefesto        |
 |---------|---------------------------|--------------------------|
 | 0       | `Normal`                  | `Off` |
 | 12      | `CustomTriggerValue`      | `Custom` (o 1º param é o `CustomTriggerValueMode`, traduzido para o modo HID) |
@@ -137,16 +137,16 @@ helper C# correspondente (conferido em `DSX/Instruction.cs`):
 
 Isso é mapeamento **semântico**, não transcrição de bytes: cada modo passa a
 usar a implementação que o Hefesto já tem para aquele nome — a mesma que a GUI
-e os perfis usam. Os bytes HID resultantes podem diferir dos do DSX.
+e os perfis usam. Os bytes HID resultantes podem diferir dos originais.
 
 **Aproximados** — os doze modos prontos do SDK (`GameCube` a `VibrateTriggerPulse`,
 mais `VibrateTrigger10Hz`) são curvas de força fechadas: o mod não manda
-parâmetro nenhum, e o efeito inteiro mora numa tabela de bytes interna do DSX.
+parâmetro nenhum, e o efeito inteiro mora numa tabela de bytes interna do programa original.
 Essa tabela não está publicada sob licença que permita copiá-la, então o Hefesto
 não a transcreve: cada modo vira o preset mais próximo, numa tabela própria, e
 qualquer parâmetro que o mod mande junto sai.
 
-| ordinal | `TriggerMode` do DSX  | preset do Hefesto | parâmetros |
+| ordinal | `TriggerMode`         | preset do Hefesto | parâmetros |
 |---------|-----------------------|-------------------|------------|
 | 1       | `GameCube`            | `Weapon`          | `[7, 8, 200]` (o estalo perto do fim do curso) |
 | 2       | `VerySoft`            | `Resistance`      | `[0, 1]` |
@@ -162,7 +162,7 @@ qualquer parâmetro que o mod mande junto sai.
 | 19      | `VibrateTrigger10Hz`  | `Vibration`       | `[0, 4, 10]` |
 
 A resistência começa no início do curso e a força cresce de `VerySoft` a
-`Hardest`. É uma aproximação: a sensação no gatilho não é a do DSX, e os bytes
+`Hardest`. É uma aproximação: a sensação no gatilho não é a original, e os bytes
 também não. Cada pedido aproximado que chega a pintar o gatilho incrementa
 `udp.trigger.aproximado`, um contador de chave fixa. Vale na camada do jogo, pelo
 índice do jogador, no cabo e no rádio.
@@ -171,7 +171,7 @@ também não. Cada pedido aproximado que chega a pintar o gatilho incrementa
 
 **É o jogador:** índice `0` é o jogador 1, `1` o jogador 2, até o `3`, o jogador
 4, pelo mesmo número do cartão «Controle N» (`CoopManager.numeros_de_jogador`).
-No layout canônico do DSX, cada instrução com índice escreve **só no controle
+No layout numerado, cada instrução com índice escreve **só no controle
 dele**, cabo ou rádio, mesmo com o seletor da aba Conexões em «Todos». Com um
 controle só e sem MAC resolvido (o DualSense por cabo sem serial, que fica fora
 da fila do co-op), o índice `0` é ele, pela rota sem endereço.
@@ -181,13 +181,13 @@ descartado e contado em `udp.indice_sem_jogador`, com um `log.warn` por tipo e
 índice (o índice fora de 0-3 avisa uma vez por tipo). Nunca vira «todos»: a instrução não conta em `udp.applied.*` nem em
 `udp.error.*`.
 
-O dialeto do Hefesto, sem índice (`TriggerUpdate [side, mode, …]`,
+O layout textual, sem índice (`TriggerUpdate [side, mode, …]`,
 `MicLED [state]`, `TriggerThreshold [side, value]`), segue o destino do
 seletor.
 
 ## `TriggerThreshold` — o que a chave faz (e onde não faz nada)
 
-No DSX, `TriggerThreshold` **não é um efeito háptico**. É um corte no valor
+Para os mods, `TriggerThreshold` **não é um efeito háptico**. É um corte no valor
 ANALÓGICO que o gatilho entrega ao gamepad emulado:
 
 ```
@@ -196,7 +196,7 @@ valor_entregue = valor_bruto >= limiar ? valor_bruto : 0
 
 Corte seco, sem reescala. O DualSense não tem campo de limiar no report de
 saída — não existe forma de o hardware honrar isso —, então o Hefesto aplica
-no mesmo ponto que o DSX: a fronteira entre o controle físico e o pad virtual
+na fronteira entre o controle físico e o pad virtual
 (`daemon/subsystems/gamepad.py`, `cortar_pelo_limiar`, chamado pelo
 `dispatch_gamepad` do P1 e pelo `forward_all` do co-op).
 
@@ -206,7 +206,7 @@ Consequências que o autor do mod precisa saber:
   controle físico direto) não existe pad virtual onde cortar: o limiar fica
   guardado e não faz nada. O daemon loga `udp_trigger_threshold` em `info`
   toda vez que o valor muda — é por aí que se audita.
-- **Vale para cada jogador, por MAC.** Com o `controllerIndex` do DSX, o
+- **Vale para cada jogador, por MAC.** Com o `controllerIndex`, o
   limiar é do jogador pedido; sem índice, do destino da aba Conexões, ou de
   cada controle aberto em «Todos». O pad virtual de cada jogador (o do P1 e os
   do co-op) corta o seu.
@@ -216,19 +216,19 @@ Consequências que o autor do mod precisa saber:
   `udp_trigger_thresholds_por_controle`; contador
   `udp.trigger_threshold.<side>`.
 
-## Fidelidade ao DSX original — o que falta
+## Fidelidade ao efeito original — o que falta
 
-O envelope e as seis instruções acima já são aceitas no formato canônico do
-DSX. O que **ainda não** funciona sem adaptação, para não haver ilusão:
+As seis instruções acima já são aceitas no envelope
+numerado. O que **ainda não** funciona sem adaptação, para não haver ilusão:
 
 | lacuna | consequência para o mod |
 |--------|--------------------------|
-| Modos de gatilho "prontos" (12 dos 19 helpers de `Instruction.cs`: `Normal` à parte, todos de `GameCube` a `VibrateTriggerPulse`) | aproximados pelo preset mais próximo (tabela acima); a sensação no gatilho não é a do DSX |
+| Modos de gatilho "prontos" (12 dos 19 helpers de `Instruction.cs`: `Normal` à parte, todos de `GameCube` a `VibrateTriggerPulse`) | aproximados pelo preset mais próximo (tabela acima); a sensação no gatilho não é a original |
 | `PlayerLEDNewRevision` (ordinal 6) | `udp.unknown_instruction`; sem efeito |
-| Mods do dialeto RacingDSX (ordinal 6 = `TriggerThreshold`) | `udp.unknown_instruction`; sem efeito |
+| Mods em que o ordinal 6 é o `TriggerThreshold` | `udp.unknown_instruction`; sem efeito |
 | `controllerIndex` sem controle na mesa | descartado, com `udp.indice_sem_jogador` |
 | `MicLED` modo `Pulse` | acende fixo em vez de pulsar |
-| `GetDSXStatus` / qualquer resposta no fio | não há canal de resposta; um mod que espere confirmação do DSX não a recebe |
+| O pedido de estado / qualquer resposta no fio | não há canal de resposta; um mod que espere confirmação não a recebe |
 | `ResetToUserSettings` | devolve só o gatilho do perfil e a deadzone |
 
 Os modos "prontos" são a maioria dos atalhos do SDK, e é por eles que um mod
