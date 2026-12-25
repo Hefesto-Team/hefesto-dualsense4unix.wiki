@@ -117,7 +117,9 @@ O porquê está em [As dez regras do Hefesto](Regras).
 ## <img src="images/mic.svg" height="26" alt="">Contribuir
 
 Issues são bem-vindas, com a saída de `hefesto-dualsense4unix doctor --para-colar`. Para mexer no código, abra uma
-issue antes e leia o [guia de contribuição](Contribuir#onde-está-cada-coisa), em português do Brasil.
+issue antes e leia o [guia](Contribuir#onde-está-cada-coisa) e o
+[das ferramentas](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/.github/ROTEIRO.md), em pt-BR.
+[Quem contribuiu](https://github.com/Hefesto-Team/hefesto-dualsense4unix/blob/main/docs/CONTRIBUIDORES.md).
 
 Se o Hefesto te ajuda, considere apoiar pelo [Patreon](https://www.patreon.com/Hefesto_Team): é doação, sem contrapartida.
 

@@ -14,6 +14,7 @@
 - [O PipeWire corrigido](Usar-receita-backport-pipewire): Até a 1.6.8, a do Pop!_OS 24.04, o PipeWire deixa preso para sempre o cliente que faz bind num metadata enquanto o WirePlumber sai.
 - [O portal de captura do COSMIC corrigido](Usar-receita-backport-portal-cosmic): O `xdg-desktop-portal-cosmic` do Pop!_OS 24.04 (`1.11.0~1792525517~24.04~f448ddf`) aborta no meio de um compartilhamento de tela com `ext_image_copy_capture_session_v1: error 1: create_frame sent before the previous frame was destroyed`: o `cosmic-client-toolkit` chama o `ready` (ou o `failed`) do frame antes de destruí-lo, e quem pede o próximo frame dentro do callback esbarra no anterior ainda vivo.
 - [A troca da chave que assina](Usar-troca-da-chave): A lista `assets/assinaturas/quem-assina` diz quais chaves SSH assinam os commits do `dev` que o Hefesto aceita avançar.
+- [O aplicativo do robô no GitHub](Usar-aplicativo-do-github): Este passo é de quem administra a organização no GitHub, e se faz uma vez.
 - [Métricas Prometheus](Usar-metrics): O serviço pode expor métricas no formato do Prometheus em `http://127.0.0.1:<porta>/metrics`.
 - [Sua primeira extensão](Usar-criar-extensao): Uma extensão é uma pasta com um `hefesto-mod.json` na raiz e um processo que fala com o Hefesto pela porta das modificações (o contrato).
 
