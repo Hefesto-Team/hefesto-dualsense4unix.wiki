@@ -38,7 +38,7 @@ A pasta `hefesto-mod-minha-luz` nasce com:
 
 Lê o manifesto como o instalador o lê e diz a frase do que está errado: campo fora da forma, faixa da
 porta que este Hefesto não fala, arquivo do processo que falta na pasta, `hefesto_mod.py` de uma
-versão mais velha que a deste Hefesto. Nada é instalado.
+versão mais velha que a deste Hefesto. Nada é instalado. O conferidor do fluxo do GitHub recusa o mesmo.
 
 Na pasta da extensão, `python3 -m pytest` roda os testes e a fronteira (a extensão só fala com o Hefesto pela porta).
 No GitHub, o `.github/workflows/ci.yml` do molde chama o fluxo do projeto, que roda o mesmo comando com o Hefesto ao
@@ -75,16 +75,71 @@ extensão, a linha mais nova primeiro.
 | `diario` | uma linha no diário da extensão |
 | `ler_com_teto`, `varrer`, `lista_do_qsettings`, `Leitura` | os leitores de arquivo alheio: bytes com teto e o aviso do corte, varredura por `os.scandir` com teto de entradas e de tempo, a lista do QSettings |
 | `PortaDeMentira` | uma porta de verdade num socket de mentira, com quatro controles (dois no cabo, dois no rádio), que anota cada pedido |
+| `PortaDeEnsaio` | a porta do Hefesto instalado, aberta à parte com controles de mentira: recusa e responde como no uso |
+| `MESAS_DE_ENSAIO`, `controles_da_mesa` | as sete mesas (`p1-cabo`, `quatro-mista`, `p2-e-p4`…) e a lista de controles de cada uma; a `PortaDeMentira` também aceita o nome da mesa |
+| `desenhar_a_janela` | o HTML da janela que a pasta ganha na tela |
+| `comando_do_hefesto`, `ComandoDoHefestoError` | o comando do Hefesto instalado, ou o que `HEFESTO_COMANDO` disser, e o erro de quando ele falta ou recusa |
 | `Ambiente`, `SemPortaError` | o que o `ambiente_do_hefesto` devolve (a porta, a ficha, o id, as pastas de dados e de opções); sem a porta e a ficha, ele levanta `SemPortaError` |
 | `xdg` | a pasta de uma variável XDG, com o padrão quando ela falta ou não é absoluta |
 | `importacoes_de_dentro`, `ImportacaoDeDentro` | a régua da fronteira: cada importação de `hefesto_dualsense4unix` fora do kit na pasta, com arquivo e linha (`[]` quando não há) |
 | `API_DA_PORTA`, `VERSAO_DO_KIT` | a versão da porta que o kit fala e a do próprio kit |
 | `recusa_do_gatilho`, `recusa_do_padrao`, `CODIGO_DO_PEDIDO_INVALIDO` | a frase com que a porta recusaria um `gatilho.set` ou um padrão de `haptica.registrar` e `som.registrar` (`None` quando ela aceita), e o código da recusa; a `PortaDeMentira` recusa os mesmos pedidos |
+| `SECAO_DO_CANAL`, `CANAL_DO_METODO`, `CODIGO_DA_SECAO` | a seção da tela em que cada método escreve e o código da recusa quando ela não está com a extensão; a `PortaDeMentira` cobra a mesma tabela |
 | `MODOS_DO_GATILHO`, `FIM_DEPOIS_DO_INICIO`, `MODOS_DE_DEPURACAO_DO_GATILHO` | os modos do gatilho com a faixa de cada parâmetro, os modos em que o fim vem depois do início e os modos de depuração que o `Custom` recusa |
 | `GOLPES_POR_PADRAO`, `DURACAO_MAXIMA_MS`, `PADROES_POR_EXTENSAO`, `PRAZO_DO_PREPARO_S` | os tetos do contrato: golpes por padrão, a duração de um golpe, os padrões por extensão e o prazo do `preparar` |
 
 `python3 hefesto_mod.py versao` diz a versão do kit. Quando o Hefesto traz um kit novo, a cópia velha
-da pasta é a que o `mod validar` acusa.
+da pasta é a que o `mod validar` acusa. O kit 5 muda a espera do `porta.pedir`: a tarefa cancelada no instante em que a
+resposta chega para, também no Python 3.10 e no 3.11.
+
+### Ver a janela sem instalar
+
+    hefesto-dualsense4unix mod desenhar hefesto-mod-minha-luz --saida janela.html
+
+O arquivo leva o HTML da janela da extensão, o mesmo que a aba Experimental monta depois do `mod instalar`, sem a folha
+de estilo da tela. Na janela partida em abas, `--aba <nome>` escolhe a que nasce aberta. No teste,
+`kit.desenhar_a_janela(pasta)` devolve o mesmo texto; a aba é o segundo argumento.
+
+### Ensaiar na porta de verdade
+
+Na pasta da extensão, abra o ensaio e espere a linha `"diario": "pronta"`:
+
+    touch /tmp/eventos.jsonl
+    hefesto-dualsense4unix mod ensaio --socket /tmp/ensaio.sock --eventos /tmp/eventos.jsonl &
+
+No mesmo terminal, abra a extensão (a porta confere de quem ela descende); o `Ctrl+C` a fecha e o `kill %1` fecha o
+ensaio:
+
+    HEFESTO_MOD_SOCKET=/tmp/ensaio.sock HEFESTO_MOD_FICHA=ficha-de-ensaio python3 servidor.py
+
+O ensaio abre a porta do Hefesto com controles de mentira, longe do serviço e dos aparelhos, e escreve cada pedido na
+saída, uma linha em JSON cada, com o resultado ou a recusa. As permissões são as do manifesto (ou as de
+`--permissao`). `--mesa` escolhe os controles, e `--modos` o modo de cada um, em rodízio: `dualsense`, `xbox`,
+`navegacao` (mouse e teclado), `nativo` ou `steam_input`. O arquivo de eventos já existe quando o ensaio abre e é
+seguido ao vivo, uma linha por vez, na ordem; a de botão e a de movimento esperam a extensão assinar o tópico, e as de
+baixo esperam com elas:
+
+    {"jogador": 1, "botao": "cross"}
+    {"jogador": 1, "botao": "cross", "apertado": false}
+    {"jogador": 2, "giro": [90, 0, 0], "acel": [0, 1, 0]}
+    {"jogador": 1, "secao": "luz", "modo": "extensao:minha-luz"}
+
+No teste, o mesmo ensaio é um contexto:
+
+    async with kit.PortaDeEnsaio("quatro-mista", pasta=pasta) as ensaio:
+        porta = await kit.abrir_a_porta(kit.ambiente_do_hefesto(ensaio.ambiente()))
+        await ensaio.apertar(ensaio.controles[0]["uniq"], "cross")
+
+`ensaio.pedidos_de("luz.set")` e `ensaio.recusas_de("luz.set")` dizem o que chegou. Onde o Hefesto não está instalado,
+`HEFESTO_COMANDO` diz como abri-lo.
+
+### A seção entregue
+
+A extensão que declara `modos_de_aba` só escreve no controle em que quem joga entregou a ela aquela seção (Controles,
+Gatilhos, Iluminação ou Vibração); fora dela, a porta recusa com `-32013`. A que não declara escreve em toda seção que
+não esteja no modo de outra extensão. A `PortaDeMentira` cobra o mesmo: lê o `hefesto-mod.json` ao lado do kit, começa
+com toda seção em automático, e o teste a entrega com `mentira.entregar(uniq, "luz")` (no ensaio,
+`await ensaio.entregar(uniq, "luz")`).
 
 ## O que a extensão pode e o que não pode
 
@@ -142,6 +197,8 @@ Ela não tem processo: o Hefesto roda o `leitor.py` numa caixa só de leitura e 
 - Cada jogo sai com a `chave`, que nunca muda, e o `nome`; `caminho`, `titulo_do_jogo`, `janela`, `abrir` e `instalado` são opcionais.
 - O emulador abre tudo numa janela só, então o que separa um jogo do outro é o `titulo_do_jogo`. O jogo sem título fica no perfil «todos os jogos».
 - Com `atalhos_dos_jogos: true`, cada jogo instalado com `abrir` ganha um atalho no menu. O `mod validar --ler-os-jogos` diz quais ficariam sem, e por quê.
+- `mod validar <pasta> --ler-os-jogos --casa <casa> --json` roda o leitor na caixa com a pasta `<casa>` como HOME e devolve os jogos lidos (`{"estado", "erros", "jogos"}`): o teste da extensão prova a leitura numa casa de mentira, sem importar o Hefesto. A casa em `/run`, que a caixa esconde, é recusada.
+- O lançador que guarda a configuração de cada jogo num arquivo próprio pode declarar o `aplicador`: o Hefesto diz os pares de ambiente do ajuste e a extensão os grava e os tira no formato do lançador. As `fontes` dele são as pastas desses arquivos, e só nelas ele escreve. O pedido, a resposta e as três ações estão no [contrato](Protocolo-porta-das-modificacoes#o-aplicador-no-manifesto).
 
 ## Uma extensão de feature
 
@@ -158,6 +215,8 @@ Os campos e as permissões estão no [contrato](Protocolo-porta-das-modificacoes
 
 | comando | o que faz |
 | --- | --- |
+| `mod desenhar <pasta>` | escreve num arquivo a janela que a extensão ganha na tela |
+| `mod ensaio <pasta>` | abre a porta com controles de mentira, para ensaiar a extensão sem o serviço |
 | `mod listar` | as extensões instaladas e o estado de cada uma |
 | `mod permissoes <id>` | o que a extensão instalada pede, uma linha por permissão |
 | `mod desligar <id>` | desliga; o serviço para o processo da extensão |

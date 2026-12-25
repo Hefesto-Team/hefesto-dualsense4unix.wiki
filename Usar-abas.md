@@ -185,8 +185,8 @@ desligado.
 
 ![Aba Conexões](images/aba-08-conexoes.png)
 
-**Gestão de controles**: os conselhos do exame em cima, um cartão por controle
-embaixo.
+**Gestão de controles**: os conselhos do exame ao lado do título, um cartão por
+controle embaixo.
 
 - Os conselhos: uma linha por achado (um controle pedindo para parear, um
   adaptador sufocado, o Wi-Fi colado nos rádios, um receptor atrás de um
@@ -199,12 +199,13 @@ embaixo.
 - **Mapear entradas** e **Examinar entradas** refazem o mapa e o exame; **Mapa do
   controle** e **Mapa das conexões** abrem os mapas na janela.
 
-**Rádio e adaptadores**: cada adaptador Bluetooth, o que está nele e o quanto do
-rádio está em uso. **Procurar** procura aparelhos no adaptador aberto,
-**Conectar** pareia um aparelho novo (segure PS + Create no controle) e
-**Equilibrar** move um controle por vez entre os adaptadores. «Não conectou»
-oferece conectar de novo, e o ⋮ de cada aparelho tem as opções dele, como
-esquecer o pareamento ([Bluetooth](Usar-bluetooth),
+**Rádio e adaptadores** tem duas abas. **Mapa do ar**, a que nasce aberta, mostra
+o quanto do rádio está em uso. **Adaptadores** mostra cada adaptador Bluetooth e
+o que está nele; o número ao lado do nome diz quantos são. **Procurar** procura
+aparelhos no adaptador aberto, **Conectar** pareia um aparelho novo (segure PS +
+Create no controle) e **Equilibrar** move um controle por vez entre os
+adaptadores. «Não conectou» oferece conectar de novo, e o ⋮ de cada aparelho tem
+as opções dele, como esquecer o pareamento ([Bluetooth](Usar-bluetooth),
 [Vários controles por Bluetooth](Usar-bluetooth-varios-adaptadores)). Um
 teclado ou um pedal USB vira botões de um controle em **Pedal e botões USB**:
 de um DualSense, de um Pro Controller ou de um 8BitDo.
@@ -279,7 +280,9 @@ nos quatro controles, no cabo e pelo Bluetooth.
 
 - **Extensões**: cada extensão instalada tem uma chave para ligar e desligar, o
   ⋮ (**Atualizar**, **Ver permissões**, **Remover**) e a janela de configurar,
-  com as opções que a extensão declara e, quando houver, a **Página da extensão**. O
+  com as opções que a extensão declara e, quando houver, a **Página da extensão**.
+  Na extensão que configura um emulador, o ⋮ tem também **Ligar movimento e toque**
+  ([como funciona](Usar-emuladores-pelo-dsu)). O
   instalador já traz o Modo imersão e o Gerenciador de tema. **Instalar de um
   endereço** ou **Escolher a pasta…** traz uma extensão nova; os endereços das
   que existem estão no [README](Leia-me#extensões).

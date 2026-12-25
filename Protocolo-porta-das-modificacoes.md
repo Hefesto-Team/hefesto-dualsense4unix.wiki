@@ -84,7 +84,7 @@ frase e aponta a seção que o explica.
 | `aparelhos_acoes` | as ações de cada aparelho | «As ações, os aparelhos e o controle livre» |
 | `aparelhos_controles` | os controles que só um aparelho tem | «As ações, os aparelhos e o controle livre» |
 | `pagina` | a página própria da extensão | «A página da extensão» |
-| `lancador` | o lançador de jogos: rótulo, comandos, janelas, leitor, fixador e configurador | «O bloco `lancador` do manifesto» |
+| `lancador` | o lançador de jogos: rótulo, comandos, janelas, leitor, fixador, configurador e aplicador | «O bloco `lancador` do manifesto» |
 | `tema` | o tema da interface | «A extensão de tema» |
 | `aparelhos` | os aparelhos USB e HID que entram na caixa | «Os aparelhos da caixa (o que o manifesto declara)» |
 | `portas` | as portas de rede da caixa | «As portas da caixa com rede (o que o manifesto declara)» |
@@ -311,9 +311,11 @@ Os tópicos de leitura são estes. `estado` é do controle do posto; `bateria`, 
 - `estado`: o estado do controle do posto (o do jogador 1) a cada tique;
 - `botoes`: um botão apertado (`nome: "button.down"`) ou solto (`button.up`) em QUALQUER controle, de P1 a P4,
   cabo ou Bluetooth: `{botao, button, pressed, uniq, jogador}`. `botao` e `button` são o mesmo nome (`cross`,
-  `r1`, `dpad_up`…; `button` fica para quem lia a 2.1), `uniq` é o do controle, também no envelope, e `jogador`
+  `r1`, `l2`, `dpad_up`…; `button` fica para quem lia a 2.1), `uniq` é o do controle, também no envelope, e `jogador`
   o número que ele acende agora (ou `null`). Cada borda sai uma vez, no tique em que acontece; o controle que
-  sai solta o que segurava. Vale em todo modo, inclusive o Nativo, a pausa e a carência;
+  sai solta o que segurava. Vale em todo modo, inclusive o Nativo, a pausa e a carência. O microfone chega como
+  `mic_btn`. Até a 0.9.5.9 os dois gatilhos chegavam como `l2_btn` e `r2_btn`: quem aceita Hefesto mais velho que a
+  0.9.6.0 lê os dois nomes;
 - `entradas` (`nome: "controle.entradas"`): os analógicos, os gatilhos e o touchpad de QUALQUER controle, de P1 a
   P4, cabo ou Bluetooth: `{uniq, jogador, transporte, lx, ly, rx, ry, l2, r2, dedos}`. Os eixos e os gatilhos vão
   de 0 a 255 (o analógico solto é 128, o gatilho solto é 0); `transporte` é `usb` ou `bt`; `dedos` é a lista dos
@@ -657,7 +659,7 @@ tela chega a ela em até um minuto. Sem a lista do serviço, vale o controle do 
 
 O `arte.controle {modelo?}` (`ler:conexao`, desde 05/12/2026) entrega o desenho do controle do Mapa, só para ler:
 `svg`, o mesmo arquivo que a tela desenha (a extensão nunca leva cópia), `pecas`, `{botão: id do grupo no svg}`
-com os nomes do tópico `botoes` (`cross`, `l2`, `dpad_up`, `create`, `touchpad_left_press`…), e `barra`, o grupo da
+com os nomes do tópico `botoes` (`cross`, `l2`, `dpad_up`, `create`, `mic_btn`, `touchpad_left_press`…), e `barra`, o grupo da
 barra de luz. Sem `modelo` vale `dualsense`; o modelo que o Hefesto não desenha recusa com `-32003`. O desenho tem
 uns 100 KB: a extensão o pede uma vez por modelo e o guarda. O método entrou na versão 2 da porta sem mudar a faixa: quem pede `>=2,<3` e não o usa
 não muda nada. O servidor de aparelhos do próprio DualSense mora na extensão `pareado`, que usa este método e o `vibracao.set`.
@@ -777,8 +779,8 @@ trabalho vazia da pasta de execução do Hefesto, nunca na `HOME`. Um Hefesto
 mais velho responde `-32601` ao método e recusa o manifesto que pede a permissão nova, com a frase
 «permissão desconhecida»; a extensão mostra a frase.
 
-Cada `lancador.comandos`, cada porta de `portas` (dos dois lados, pelo número), o `fixador.executar`, cada
-`fontes` do leitor, do fixador e do configurador e o `atalhos_dos_jogos` são linhas do «sim», como as permissões. O registro guarda os aceitos
+Cada `lancador.comandos`, cada porta de `portas` (dos dois lados, pelo número), o `fixador.executar`, o
+`aplicador.executar`, cada `fontes` do leitor, do fixador, do configurador e do aplicador e o `atalhos_dos_jogos` são linhas do «sim», como as permissões. O registro guarda os aceitos
 (`alcances_aceitos`): a versão que acrescenta um deles desliga até o «sim» de novo, e a atualização sozinha a deixa
 esperando o «Atualizar». O «sim» gravado antes dessas linhas ganha, uma vez só, as do manifesto instalado.
 
@@ -820,6 +822,8 @@ frase, o manifesto em que falta um deles ou cujo bloco não serve. O bloco aceit
 - `leitor`: o leitor da biblioteca, abaixo;
 - `fixador`: como fixar o Proton dos jogos do lançador, abaixo.
 - `configurador` (desde 05/12/2026): como ligar o movimento e o toque do controle no emulador, abaixo.
+- `aplicador` (aceito desde a 0.9.6.0; o Hefesto o chama a partir da versão seguinte): como gravar o ajuste de cada
+  jogo no arquivo de configuração dele, abaixo.
 - `atalhos_dos_jogos` (desde 29/11/2026): `true` pede ao Hefesto o atalho de menu de cada jogo instalado, abaixo.
   Só vale com o `leitor` e os `comandos`; outro valor recusa o manifesto. Não é o `atalhos` (a lista de nomes do
   `.desktop` do próprio lançador).
@@ -1020,13 +1024,74 @@ com a `HOME` só das `fontes`, graváveis; o «sim» da extensão lista as `font
 - `executar` e `prazo_s`: como no leitor;
 - `fontes` (exigido): a pasta de configuração do emulador, relativa à `HOME`, até 16.
 
-O ambiente traz `HEFESTO_CONFIGURADOR` (`estado`, `ligar` ou `desfazer`) e `HEFESTO_DSU_PORTA` (a porta do servidor
-DSU do `maquina.json`). O configurador imprime `{"aplicado": bool}`, depois da ação, e o `motivo` quando não pode
+O ambiente traz `HEFESTO_CONFIGURADOR` (`estado`, `ligar` ou `desfazer`), `HEFESTO_DSU_PORTA` (a porta do servidor
+DSU do `maquina.json`) e `HEFESTO_DSU_JOGADORES` (desde a 0.9.6.0: quem joga agora, os números dos jogadores separados
+por vírgula, na ordem em que o jogo os vê: `2` ou `3,1,2`). O jogador N do Hefesto é o slot N-1 do servidor, em qualquer
+modo do controle, no cabo e no rádio. O emulador de um controle só usa o primeiro da lista; o de vários segue a lista.
+
+- Quem joga mudou: no `estado`, se o slot gravado não é mais o de quem joga, o configurador responde
+  `{"aplicado": false}`, sem `motivo` (o `motivo` apagaria o item). O item volta a «Ligar movimento e toque», e o
+  clique grava o slot certo por cima, sem refazer a cópia.
+- Lista vazia («Controlar o PC», nenhum controle): o `estado` não muda por isso, e o `ligar` mantém o slot gravado ou,
+  sem nenhum, usa o 0. Ausente (o Hefesto de antes, ou o serviço parado), vale o mesmo.
+- A lista sai da tabela do servidor DSU, no campo `dsu_jogadores` do `daemon.state_full`.
+
+O configurador imprime `{"aplicado": bool}`, depois da ação, e o `motivo` quando não pode
 aplicar (desde 05/12/2026: um texto curto, até 80 letras, imprimível, numa linha; o que passa disso não chega). Sem
 aplicar, o `motivo` vai à dica do item, que fica apagado como com o emulador aberto, e o clique recusa com ele
 («Seus ajustes do Dolphin são um atalho; ligue à mão no Dolphin», quando o arquivo do emulador é link e a caixa não
-vê o alvo). A cópia do que estava lá é dele: o `ligar` a guarda uma vez, e o `desfazer` a devolve, sem tocar um link. O jogador N do Hefesto é o slot N-1 do servidor, em qualquer
-modo do controle, no cabo e no rádio.
+vê o alvo). A cópia do que estava lá é dele: o `ligar` a guarda uma vez, e o `desfazer` a devolve, sem tocar um link.
+
+### O aplicador no manifesto
+
+O lançador que guarda a configuração de cada jogo num arquivo próprio recebe por ali o ajuste que o Hefesto decide para
+aquele jogo. O Hefesto diz os pares de ambiente; a extensão os grava no formato do lançador dela, pelo
+`lancador.aplicador`, e não escolhe nenhum. O Hefesto o roda na caixa do fixador, sem rede, com a `HOME` só das
+`fontes`, graváveis, e das `fontes` do leitor, só para ler:
+
+- `executar` e `prazo_s`: como no leitor;
+- `fontes` (exigido): as pastas dos arquivos de jogo, relativas à `HOME`, até 16. Declare a pasta (`.../games`), não o
+  `*.yml`: o arquivo que a caixa traz sozinho não se troca por outro. O «sim» as lista e diz que a extensão escreve no
+  arquivo de configuração de cada jogo.
+
+O ambiente traz a ação em `HEFESTO_APLICADOR`, e a entrada padrão traz o pedido, um objeto JSON:
+
+```json
+{"pares": {"NOME": "valor"},
+ "pares_do_proton": {"OUTRO": "1"},
+ "chaves_do_proton": ["OUTRO"],
+ "jogos": [{"arquivo": "/caminho/do/jogo.yml", "registro": null}]}
+```
+
+- `pares`: entram no ambiente de todo jogo do pedido. A chave que o arquivo já tem é de quem usa, e fica.
+- `pares_do_proton`: entram só no jogo que abre pelo Proton, todos juntos ou nenhum: se uma das `chaves_do_proton` já
+  está no arquivo pela mão de quem usa, nenhum entra.
+- `chaves_do_proton`: a que o `registro` diz que a extensão pôs e que não cabe mais ao jogo (ele saiu do Proton) sai.
+- `registro`: o que a extensão devolveu da última vez para aquele arquivo, ou `null`. É o Hefesto que o guarda.
+
+As ações:
+
+- `estado`: não escreve nada. `aplicado` é `true` quando não há o que mudar, e o `registro` é o que valeria depois do
+  `aplicar`. O Hefesto o guarda antes de pedir a escrita, para a volta existir mesmo se a máquina cair no meio;
+- `aplicar`: grava e devolve `aplicado: true` com o `registro`;
+- `devolver`: tira os pares e responde `aplicado: false`. O arquivo que ninguém mudou desde então volta byte a byte; no
+  que mudou, saem só os pares do `registro`.
+
+A resposta diz, por jogo, o que foi feito, e o `motivo` curto (até 80 letras, numa linha) quando não deu:
+
+```json
+{"jogos": [{"arquivo": "/caminho/do/jogo.yml", "aplicado": true,
+            "registro": {"antes": "o texto de antes", "depois": "o sha256 do texto novo",
+                         "pares": [["NOME", "valor"]], "moldura": ["system", "env"]}}]}
+```
+
+- `antes`: o arquivo inteiro como estava, ou `null` quando outro programa o mudou depois do último ajuste;
+- `depois`: o sha256 do arquivo que a extensão gravou;
+- `pares`: os que a extensão pôs; `moldura`: as seções que ela criou para eles e que saem quando esvaziam.
+
+O jogo que a resposta não traz, a resposta que não chega no prazo e a que não é este JSON contam como não aplicado. A
+resposta sobre um arquivo que o Hefesto não pediu é ignorada. O arquivo que é link não se segue: responda `aplicado:
+false` com o `motivo`. Quando a extensão é removida, o próprio Hefesto devolve o arquivo pelo `registro`.
 
 Os lançadores que eram de fábrica e saíram em 19/10/2026 (o Lutris, o RetroArch, o Dolphin e o mGBA)
 estão em `mods/viraram_extensao.json`, com o endereço do repositório de cada um; o Azahar e o KytyPS5
@@ -1692,9 +1757,10 @@ P4, nos modos DualSense, Xbox e mouse e teclado:
 
 Quando a extensão solta o canal, é desligada ou cai, ou quando a seção passa à pílula de outra, o aparelho volta ao que
 a seção mostra. O efeito de luz do perfil espera enquanto a extensão segura a barra com o `luz.set` e volta quando ela
-solta. A pílula de uma extensão desligada ou fora da porta vale como Personalizado. O Modo Nativo e o Steam Input
-decidem antes, como em «O mais forte». 24/12/2026: a regra de 14/12 (a seção cala a extensão) vale para a extensão que
-declara modo de aba; a que não declara escreve quando está ligada na Experimental.
+solta. Desde 25/12/2026, com o `leds.set` esperam só as luzes de jogador do efeito, e a barra segue animada. A pílula de
+uma extensão desligada ou fora da porta vale como Personalizado. O Modo Nativo e o Steam Input decidem antes, como em «O
+mais forte». 24/12/2026: a regra de 14/12 (a seção cala a extensão) vale para a extensão que declara modo de aba; a que
+não declara escreve quando está ligada na Experimental.
 
 ## O gesto da extensão (o que o manifesto declara)
 
@@ -1771,7 +1837,7 @@ nos avisos (««X» também escolhe o lado dos botões, e vale o da «Y».»). Q
 - cada texto (`--fg`, `--texto-suave`, `--texto-mudo`, `--comment`, `--rot-campo`) passa de 4,5:1 e cada acento
   (`--green`, `--cyan`, `--purple`, `--orange`, `--pink`, `--red`, `--yellow`) de 3:1 contra cada fundo
   (`--app-bg`, `--panel`, `--elevated`). O token que o tema não diz fica com o valor da casa, e o `--rot-campo`
-  que ele não diz segue o `--green` dele.
+  que ele não diz segue o `--texto-suave` dele.
 
 O tema reprovado não liga: o `mod ligar` e a chave da aba Experimental recusam com a frase do pior par
 («O tema de «X» não liga. O texto ficaria ilegível: «--rot-campo» sobre «--app-bg» dá 1,20:1, e o mínimo é
